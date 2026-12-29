@@ -9,6 +9,7 @@ export const LEVELS = [
     repairTask: {
       targetId: "mitochondria",
       problem: "The cell has no energy. What needs fixing?",
+      clue: "Think of the power station—look for the bean shape with zig-zag folds inside.",
       explanation: "Mitochondria is the power station that makes energy (ATP) for the cell.",
     },
     repairStation: { x: 0, y: 175, radius: 28, label: "Repair Station" },
@@ -29,6 +30,7 @@ export const LEVELS = [
     repairTask: {
       targetId: "nucleus",
       problem: "The cell lost its instructions. What needs fixing?",
+      clue: "Think of the manager's office—look for the big double-ring circle in the center.",
       explanation: "The Nucleus is the manager's office that stores DNA (the cell's instruction book).",
     },
     repairStation: { x: 0, y: 195, radius: 28, label: "Repair Station" },
@@ -52,6 +54,7 @@ export const LEVELS = [
     repairTask: {
       targetId: "golgi",
       problem: "The cell can't pack and ship supplies. What needs fixing?",
+      clue: "Think of the post office—look for the stacked curved ribbons.",
       explanation: "The Golgi Body is the post office that packs and ships proteins to where they are needed.",
     },
     repairStation: { x: 0, y: 210, radius: 28, label: "Repair Station" },

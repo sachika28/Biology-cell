@@ -1,7 +1,7 @@
 import { loadSave, writeSave } from "./save.js";
 import { AudioSystem } from "./audio.js";
 import { InputController } from "./input.js";
-import { GuideBook } from "./guide.js";
+import { GuideBook, GUIDE_ENTRIES } from "./guide.js";
 import { Player } from "./player.js";
 import {
   createOrganelles,
@@ -145,6 +145,10 @@ export class GameEngine {
         this.closeGuide();
       },
       onToggleMute: () => this.toggleMute(),
+      onHint: () => {
+        this.audio.playClick();
+        this.giveHint();
+      },
       onTogglePause: () => {
         this.audio.playClick();
         this.togglePause();
@@ -208,6 +212,8 @@ export class GameEngine {
     this.organelles = createOrganelles(level.organelles);
     this.repairTask = level.repairTask || null;
     this.repairSolved = !this.repairTask;
+    this.hintStage = 0;
+    this.repairBonus = 30;
     if (this.repairTask) {
       const target = this.organelles.find((o) => o.id === this.repairTask.targetId);
       if (target) target.damaged = true;
@@ -305,6 +311,26 @@ export class GameEngine {
     });
   }
 
+  giveHint() {
+    if (this.state !== "playing") return;
+    if (!this.repairTask || this.repairSolved) {
+      this.ui.showToast("The repair is done! Collect the remaining golden Energy Sparks to finish.", 3200);
+      return;
+    }
+    this.repairBonus = Math.max(5, this.repairBonus - 5);
+    if (this.hintStage === 0) {
+      this.hintStage = 1;
+      this.ui.showToast(`Hint: ${this.repairTask.clue}`, 5000);
+    } else {
+      this.hintStage = 2;
+      const target = this.organelles.find((o) => o.id === this.repairTask.targetId);
+      if (target) {
+        target.highlight = 2.5;
+      }
+      this.ui.showToast(`Highlighted! Bring a hex repair part to the glowing ${target ? target.label : "organelle"}.`, 5000);
+    }
+  }
+
   _tryPickupOrPlace(targetPoint = null) {
     if (!this.player.carriedPart) {
       let bestPart = null;
@@ -344,19 +370,22 @@ export class GameEngine {
           nearbyOrg.damaged = false;
           nearbyOrg.highlight = 1;
           this.repairSolved = true;
-          this.score += 30;
+          const bonus = Math.max(5, this.repairBonus);
+          this.score += bonus;
           this.audio.playLevelClear();
           this._discover(nearbyOrg.id);
           this._persistProgress();
-          this.ui.showToast(`Fixed! ${this.repairTask.explanation}`, 6000);
+          this.ui.showToast(`Fixed! ${this.repairTask.explanation} (+${bonus} Energy bonus)`, 6000);
           this._updateHUD();
           return true;
         }
-        this.audio.playHit();
-        this.ui.showToast(
-          `Not quite the ${nearbyOrg.label}. Hint: ${this.repairTask.problem} Open Guide (G) for help!`,
-          4200
-        );
+        this.repairBonus = Math.max(5, this.repairBonus - 5);
+        this.audio.playClick();
+        const entry = GUIDE_ENTRIES.find((g) => g.id === nearbyOrg.id);
+        const explain = entry
+          ? `${entry.name} (${entry.comparison}): ${entry.job}`
+          : `${nearbyOrg.label} does a different job.`;
+        this.ui.showToast(`Good try! ${explain} Keep carrying the part and try again.`, 5400);
         return true;
       }
 

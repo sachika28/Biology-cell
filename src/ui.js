@@ -36,6 +36,7 @@ export class UIManager {
     on("btn-play", handlers.onPlay);
     on("btn-home-guide", handlers.onOpenGuide);
     on("btn-home-mute", handlers.onToggleMute);
+    on("btn-hint", handlers.onHint);
     on("btn-guide", handlers.onOpenGuide);
     on("btn-close-guide", handlers.onCloseGuide);
     on("btn-mute", handlers.onToggleMute);
