@@ -113,28 +113,36 @@ export class UIManager {
     this.guideList.innerHTML = "";
     for (const entry of entries) {
       const card = document.createElement("div");
-      card.className = `guide-item${entry.discovered ? "" : " locked"}`;
+      card.className = "guide-item";
 
       const title = document.createElement("div");
       title.className = "guide-item-title";
 
-      const dot = document.createElement("span");
-      dot.className = "guide-dot";
-      dot.style.background = entry.discovered ? entry.color : "#4d6b73";
+      const pic = document.createElement("span");
+      pic.style.display = "inline-flex";
+      pic.style.flex = "0 0 auto";
+      pic.innerHTML = entry.svg || "";
 
-      const label = document.createElement("span");
-      label.textContent = entry.discovered
-        ? `${entry.name} — ${entry.nickname}`
-        : `${entry.name} (Not discovered yet)`;
+      const heading = document.createElement("div");
+      const name = document.createElement("div");
+      name.textContent = entry.name;
+      name.style.fontWeight = "700";
+
+      const comp = document.createElement("div");
+      comp.textContent = entry.comparison;
+      comp.style.fontSize = "12px";
+      comp.style.color = entry.color;
+
+      heading.appendChild(name);
+      heading.appendChild(comp);
+
+      title.appendChild(pic);
+      title.appendChild(heading);
 
       const desc = document.createElement("p");
       desc.className = "guide-item-desc";
-      desc.textContent = entry.discovered
-        ? entry.description
-        : "Keep exploring the cell to unlock this friendly explanation.";
+      desc.textContent = entry.job;
 
-      title.appendChild(dot);
-      title.appendChild(label);
       card.appendChild(title);
       card.appendChild(desc);
       this.guideList.appendChild(card);

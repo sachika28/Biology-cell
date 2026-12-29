@@ -75,7 +75,7 @@ export class GameEngine {
         } else if (this.state === "playing" || this.state === "paused") {
           this.togglePause();
         }
-      } else if (e.code === "KeyH") {
+      } else if (e.code === "KeyG" || e.code === "KeyH") {
         if (this.guideOpen) this.closeGuide();
         else this.openGuide();
       } else if (e.code === "KeyM") {
@@ -265,7 +265,7 @@ export class GameEngine {
       this.save.discovered = this.guide.toArray();
       writeSave(this.save);
       this.audio.playDiscover();
-      this.ui.showToast(`Discovered: ${entry.name} (${entry.nickname}) — ${entry.description}`, 4800);
+      this.ui.showToast(`Discovered: ${entry.name} (${entry.comparison}) — ${entry.job}`, 4800);
     }
   }
 
