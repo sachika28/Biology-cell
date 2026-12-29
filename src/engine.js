@@ -36,8 +36,11 @@ export class GameEngine {
     // Explicit states: home | playing | paused | level_complete | win | lose
     this.state = "home";
     this.guideOpen = false;
+    this.levelsOpen = false;
     this.levelIndex = 0;
     this.score = 0;
+    this.elapsedTime = 0;
+    this.repairsDone = 0;
     this.collectedInLevel = 0;
     this.organelles = [];
     this.sparks = [];
@@ -72,12 +75,22 @@ export class GameEngine {
       if (e.code === "KeyP" || e.code === "Escape") {
         if (this.guideOpen) {
           this.closeGuide();
+        } else if (this.levelsOpen) {
+          this.closeLevels();
         } else if (this.state === "playing" || this.state === "paused") {
           this.togglePause();
         }
       } else if (e.code === "KeyG" || e.code === "KeyH") {
         if (this.guideOpen) this.closeGuide();
         else this.openGuide();
+      } else if (e.code === "KeyR") {
+        if (this.state !== "home" && !this.guideOpen && !this.levelsOpen) {
+          this.audio.playClick();
+          this.loadLevel(this.levelIndex);
+          this.state = "playing";
+          this.accumulator = 0;
+          this.ui.showScreen("playing");
+        }
       } else if (e.code === "KeyM") {
         this.toggleMute();
       }
@@ -110,7 +123,8 @@ export class GameEngine {
   }
 
   _updateViewTransform() {
-    const hudReserveTop = 64;
+    const measuredHud = this.ui ? this.ui.getHudHeight() : 0;
+    const hudReserveTop = measuredHud > 0 ? Math.ceil(measuredHud) + 18 : 88;
     const usableW = Math.max(200, this.width - 28);
     const usableH = Math.max(200, this.height - hudReserveTop - 20);
     const diameter = this.worldRadius * 2 + 24;
@@ -143,6 +157,14 @@ export class GameEngine {
       onCloseGuide: () => {
         this.audio.playClick();
         this.closeGuide();
+      },
+      onOpenLevels: () => {
+        this.audio.playClick();
+        this.openLevels();
+      },
+      onCloseLevels: () => {
+        this.audio.playClick();
+        this.closeLevels();
       },
       onToggleMute: () => this.toggleMute(),
       onHint: () => {
@@ -195,11 +217,14 @@ export class GameEngine {
 
   startNewGame() {
     this.score = 0;
+    this.elapsedTime = 0;
+    this.repairsDone = 0;
     this.levelIndex = 0;
     this.loadLevel(0);
     this.state = "playing";
     this.accumulator = 0;
     this.ui.showScreen("playing");
+    this._updateViewTransform();
   }
 
   loadLevel(index) {
@@ -237,6 +262,7 @@ export class GameEngine {
   }
 
   openGuide() {
+    this.closeLevels();
     this.guideOpen = true;
     this.ui.toggleGuide(true, this.guide.getAll());
   }
@@ -244,6 +270,25 @@ export class GameEngine {
   closeGuide() {
     this.guideOpen = false;
     this.ui.toggleGuide(false);
+  }
+
+  openLevels() {
+    this.closeGuide();
+    this.levelsOpen = true;
+    this.ui.toggleLevels(true, LEVELS, this.levelIndex, (idx) => {
+      this.audio.playClick();
+      this.closeLevels();
+      this.loadLevel(idx);
+      this.state = "playing";
+      this.accumulator = 0;
+      this.ui.showScreen("playing");
+      this._updateViewTransform();
+    });
+  }
+
+  closeLevels() {
+    this.levelsOpen = false;
+    this.ui.toggleLevels(false);
   }
 
   pauseGame(toastMessage = null) {
@@ -307,8 +352,12 @@ export class GameEngine {
       maxHealth: this.player.maxHealth,
       score: this.score,
       level: level.id,
+      totalLevels: LEVELS.length,
+      timeSec: this.elapsedTime,
+      repairsDone: this.repairsDone,
       objective: objText,
     });
+    this._updateViewTransform();
   }
 
   giveHint() {
@@ -370,6 +419,7 @@ export class GameEngine {
           nearbyOrg.damaged = false;
           nearbyOrg.highlight = 1;
           this.repairSolved = true;
+          this.repairsDone += 1;
           const bonus = Math.max(5, this.repairBonus);
           this.score += bonus;
           this.audio.playLevelClear();
@@ -428,7 +478,13 @@ export class GameEngine {
     updateOrganelles(this.organelles, dt);
     updateSparks(this.sparks, dt);
 
-    if (this.state !== "playing" || this.guideOpen) return;
+    if (this.state !== "playing" || this.guideOpen || this.levelsOpen) return;
+
+    const prevSec = Math.floor(this.elapsedTime);
+    this.elapsedTime += dt;
+    if (Math.floor(this.elapsedTime) !== prevSec) {
+      this._updateHUD();
+    }
 
     // Handle Space action
     if (this.input.consumeAction()) {

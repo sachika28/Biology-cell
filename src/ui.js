@@ -5,6 +5,8 @@ export class UIManager {
     this.healthText = document.getElementById("health-text");
     this.scoreText = document.getElementById("score-text");
     this.levelText = document.getElementById("level-text");
+    this.timeText = document.getElementById("time-text");
+    this.repairsText = document.getElementById("repairs-text");
     this.objectiveText = document.getElementById("objective-text");
     this.toast = document.getElementById("toast");
 
@@ -14,6 +16,7 @@ export class UIManager {
     this.screenWin = document.getElementById("screen-win");
     this.screenLose = document.getElementById("screen-lose");
     this.screenGuide = document.getElementById("screen-guide");
+    this.screenLevels = document.getElementById("screen-levels");
 
     this.bestScoreText = document.getElementById("best-score-text");
     this.clearTitle = document.getElementById("clear-title");
@@ -21,6 +24,7 @@ export class UIManager {
     this.winSummary = document.getElementById("win-summary");
     this.loseSummary = document.getElementById("lose-summary");
     this.guideList = document.getElementById("guide-list");
+    this.levelsList = document.getElementById("levels-list");
     this.btnMute = document.getElementById("btn-mute");
     this.btnHomeMute = document.getElementById("btn-home-mute");
 
@@ -36,11 +40,15 @@ export class UIManager {
     on("btn-play", handlers.onPlay);
     on("btn-home-guide", handlers.onOpenGuide);
     on("btn-home-mute", handlers.onToggleMute);
+    on("btn-hud-home", handlers.onGoHome);
+    on("btn-levels", handlers.onOpenLevels);
+    on("btn-close-levels", handlers.onCloseLevels);
     on("btn-hint", handlers.onHint);
     on("btn-guide", handlers.onOpenGuide);
     on("btn-close-guide", handlers.onCloseGuide);
     on("btn-mute", handlers.onToggleMute);
     on("btn-pause", handlers.onTogglePause);
+    on("btn-restart", handlers.onRestartLevel);
     on("btn-resume", handlers.onTogglePause);
     on("btn-restart-level", handlers.onRestartLevel);
     on("btn-pause-home", handlers.onGoHome);
@@ -56,7 +64,7 @@ export class UIManager {
 
   setMuteLabel(muted) {
     if (this.btnMute) {
-      this.btnMute.textContent = muted ? "Muted" : "Sound";
+      this.btnMute.textContent = muted ? "Muted" : "Mute";
     }
     if (this.btnHomeMute) {
       this.btnHomeMute.textContent = muted ? "Sound: Off" : "Sound: On";
@@ -69,13 +77,27 @@ export class UIManager {
     }
   }
 
-  updateHUD({ health, maxHealth, score, level, objective }) {
+  updateHUD({ health, maxHealth, score, level, totalLevels = 5, timeSec = 0, repairsDone = 0, objective }) {
     const pct = Math.max(0, Math.min(100, (health / Math.max(1, maxHealth)) * 100));
     this.healthFill.style.width = `${pct}%`;
     this.healthText.textContent = `${health}/${maxHealth}`;
     this.scoreText.textContent = String(score);
-    this.levelText.textContent = String(level);
+    this.levelText.textContent = `${level}/${totalLevels}`;
+
+    const mins = Math.floor(timeSec / 60);
+    const secs = Math.floor(timeSec % 60);
+    if (this.timeText) {
+      this.timeText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+    if (this.repairsText) {
+      this.repairsText.textContent = String(repairsDone);
+    }
     this.objectiveText.textContent = objective;
+  }
+
+  getHudHeight() {
+    if (!this.hud || this.hud.classList.contains("hidden")) return 0;
+    return this.hud.getBoundingClientRect().height;
   }
 
   showScreen(name) {
@@ -101,6 +123,25 @@ export class UIManager {
   showLose(score) {
     this.loseSummary.textContent = `You gathered ${score} energy sparks before getting bumped too many times. Want to try again?`;
     this.showScreen("lose");
+  }
+
+  toggleLevels(show, levels = [], currentIndex = 0, onSelect = null) {
+    if (!this.screenLevels) return;
+    this.screenLevels.classList.toggle("hidden", !show);
+    if (show && this.levelsList) {
+      this.levelsList.innerHTML = "";
+      levels.forEach((lvl, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = idx === currentIndex ? "btn primary" : "btn secondary";
+        btn.textContent = `Level ${lvl.id}`;
+        btn.title = lvl.name;
+        if (onSelect) {
+          btn.addEventListener("click", () => onSelect(idx));
+        }
+        this.levelsList.appendChild(btn);
+      });
+    }
   }
 
   toggleGuide(show, entries = []) {
