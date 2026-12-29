@@ -130,8 +130,9 @@ export class UIManager {
     this.showScreen("level_complete");
   }
 
-  showWin(score) {
-    this.winSummary.textContent = `Amazing work! You collected ${score} total energy sparks and explored the living cell.`;
+  showWin(score, repairsDone = 0) {
+    const stars = score >= 420 ? "★★★" : score >= 250 ? "★★☆" : "★☆☆";
+    this.winSummary.textContent = `${stars}  |  Score: ${score}  •  Repairs: ${repairsDone}  —  You learned how the Nucleus directs the cell, Mitochondria make energy, Ribosomes/Rough ER/Golgi build & ship proteins, Lysosomes recycle waste, and Plant Cells add a Cell Wall, Chloroplasts, and a large Central Vacuole!`;
     this.showScreen("win");
   }
 

@@ -67,9 +67,25 @@ export const GUIDE_ENTRIES = [
     id: "vacuole",
     name: "Vacuole",
     comparison: "The Storage Cupboard",
-    job: "It holds extra water and snacks until the cell needs them.",
+    job: "It holds extra water and snacks until the cell needs them. Plant cells have one huge central vacuole!",
     color: "#48dbfb",
     svg: `<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true"><circle cx="28" cy="28" r="18" fill="rgba(72,219,251,0.22)" stroke="#74e8ff" stroke-width="2.5"/><path d="M18 22 A12 12 0 0 1 27 16" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.65"/></svg>`,
+  },
+  {
+    id: "chloroplast",
+    name: "Chloroplast",
+    comparison: "The Solar Kitchen",
+    job: "Only in plant cells! It uses sunlight to make food (sugar) for the plant.",
+    color: "#4ade80",
+    svg: `<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true"><ellipse cx="28" cy="28" rx="21" ry="13" fill="#166534" stroke="#4ade80" stroke-width="2.5"/><rect x="16" y="23" width="6" height="10" rx="2" fill="#86efac"/><rect x="25" y="21" width="6" height="14" rx="2" fill="#86efac"/><rect x="34" y="23" width="6" height="10" rx="2" fill="#86efac"/></svg>`,
+  },
+  {
+    id: "cell_wall",
+    name: "Cell Wall",
+    comparison: "The Strong Outer Frame",
+    job: "Only in plant cells! A stiff outer box around the membrane that helps plants stand tall.",
+    color: "#86efac",
+    svg: `<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true"><rect x="7" y="7" width="42" height="42" rx="8" fill="none" stroke="#86efac" stroke-width="5"/><rect x="14" y="14" width="28" height="28" rx="5" fill="#0d2f3d" stroke="#4ee6c8" stroke-width="2"/></svg>`,
   },
 ];
 

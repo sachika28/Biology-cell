@@ -679,7 +679,7 @@ export class GameEngine {
       this._persistProgress();
       if (isWin) {
         this.state = "win";
-        this.ui.showWin(this.score);
+        this.ui.showWin(this.score, this.repairsDone);
       } else {
         this.state = "level_complete";
         this.ui.showLevelComplete(level.name, this.score);
@@ -735,6 +735,22 @@ export class GameEngine {
       ctx.beginPath();
       ctx.arc(mx, my, m.size, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Plant cell outer stiff Cell Wall frame
+    const activeLevel = getLevel(this.levelIndex);
+    if (activeLevel.isPlantCell) {
+      ctx.strokeStyle = "#86efac";
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.roundRect(
+        -this.worldRadius - 12,
+        -this.worldRadius - 12,
+        (this.worldRadius + 12) * 2,
+        (this.worldRadius + 12) * 2,
+        42
+      );
+      ctx.stroke();
     }
 
     // Outer Cell Membrane wall

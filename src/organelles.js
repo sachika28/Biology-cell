@@ -190,6 +190,24 @@ export function drawOrganelles(ctx, organelles) {
       ctx.stroke();
       ctx.restore();
       labelY = org.radius + 17;
+    } else if (org.type === "chloroplast") {
+      ctx.save();
+      ctx.rotate(org.angle || 0);
+      ctx.fillStyle = "#166534";
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, org.radius * 1.25, org.radius * 0.72 + wobble * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Stacked solar disks (grana)
+      ctx.fillStyle = "#86efac";
+      ctx.fillRect(-12, -5, 6, 10);
+      ctx.fillRect(-3, -7, 6, 14);
+      ctx.fillRect(6, -5, 6, 10);
+      ctx.restore();
+      labelY = org.radius + 17;
     } else if (org.type === "vacuole") {
       // Smooth storage sac with inner water shimmer
       ctx.fillStyle = "rgba(72, 219, 251, 0.2)";
