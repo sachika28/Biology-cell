@@ -5,6 +5,8 @@ export const LEVELS = [
     objective: "Collect 6 golden Energy Sparks",
     worldRadius: 295,
     targetSparks: 6,
+    timeLimitSec: 120,
+    teaches: ["nucleus", "mitochondria", "vacuole"],
     introTip: "Use WASD, Arrow Keys, or click to move. Pick up a hex part from the Repair Station!",
     repairTask: {
       targetId: "mitochondria",
@@ -26,6 +28,8 @@ export const LEVELS = [
     objective: "Collect 7 Energy Sparks & dodge the toxin",
     worldRadius: 310,
     targetSparks: 7,
+    timeLimitSec: 115,
+    teaches: ["ribosome"],
     introTip: "A grumpy red toxin is drifting around. Slide around cell parts to stay safe.",
     repairTask: {
       targetId: "nucleus",
@@ -50,6 +54,8 @@ export const LEVELS = [
     objective: "Collect 8 Energy Sparks & dodge the toxins",
     worldRadius: 325,
     targetSparks: 8,
+    timeLimitSec: 110,
+    teaches: ["golgi"],
     introTip: "Two toxins are drifting now. Take your time and use Hint if you need a clue.",
     repairTask: {
       targetId: "golgi",
@@ -76,6 +82,8 @@ export const LEVELS = [
     objective: "Collect 9 Energy Sparks & fix the builder",
     worldRadius: 330,
     targetSparks: 9,
+    timeLimitSec: 105,
+    teaches: [],
     introTip: "The cell needs new building blocks (proteins) to keep working smoothly.",
     repairTask: {
       targetId: "ribosome",
@@ -102,6 +110,8 @@ export const LEVELS = [
     objective: "Collect 10 Energy Sparks & finish the cell checkup",
     worldRadius: 335,
     targetSparks: 10,
+    timeLimitSec: 100,
+    teaches: [],
     introTip: "Final level! Help the cell store its supplies safely to complete the checkup.",
     repairTask: {
       targetId: "vacuole",
@@ -126,4 +136,39 @@ export const LEVELS = [
 
 export function getLevel(index) {
   return LEVELS[Math.max(0, Math.min(LEVELS.length - 1, index))];
+}
+
+export function validateLevels(levels = LEVELS) {
+  const taught = new Set();
+  const errors = [];
+
+  for (const level of levels) {
+    if (!Number.isFinite(level.timeLimitSec) || level.timeLimitSec <= 0) {
+      errors.push(`Level ${level.id}: missing or invalid timeLimitSec`);
+    }
+    if (!Array.isArray(level.organelles) || level.organelles.length === 0) {
+      errors.push(`Level ${level.id}: must define at least one organelle`);
+      continue;
+    }
+
+    for (const id of level.teaches || []) {
+      taught.add(id);
+    }
+
+    if (level.repairTask) {
+      const { targetId, problem, clue, explanation } = level.repairTask;
+      const matches = level.organelles.filter((o) => o.id === targetId);
+      if (matches.length !== 1) {
+        errors.push(`Level ${level.id}: expected exactly 1 organelle matching "${targetId}", found ${matches.length}`);
+      }
+      if (!taught.has(targetId)) {
+        errors.push(`Level ${level.id}: "${targetId}" is tested before being taught`);
+      }
+      if (!problem || !clue || !explanation) {
+        errors.push(`Level ${level.id}: repairTask must include problem, clue, and explanation`);
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
 }

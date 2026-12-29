@@ -40,6 +40,7 @@ export class GameEngine {
     this.levelIndex = 0;
     this.score = 0;
     this.elapsedTime = 0;
+    this.timeLimitSec = LEVELS[0].timeLimitSec || 120;
     this.repairsDone = 0;
     this.collectedInLevel = 0;
     this.organelles = [];
@@ -231,6 +232,8 @@ export class GameEngine {
     this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const level = getLevel(this.levelIndex);
     this.worldRadius = level.worldRadius;
+    this.elapsedTime = 0;
+    this.timeLimitSec = level.timeLimitSec || 120;
     this._updateViewTransform();
     this.collectedInLevel = 0;
 
@@ -347,13 +350,14 @@ export class GameEngine {
       this.repairTask && !this.repairSolved
         ? `Fix: ${this.repairTask.problem}${carryText}`
         : `${this.collectedInLevel}/${level.targetSparks} Energy Sparks${carryText}`;
+    const remaining = Math.max(0, this.timeLimitSec - this.elapsedTime);
     this.ui.updateHUD({
       health: this.player.health,
       maxHealth: this.player.maxHealth,
       score: this.score,
       level: level.id,
       totalLevels: LEVELS.length,
-      timeSec: this.elapsedTime,
+      timeSec: remaining,
       repairsDone: this.repairsDone,
       objective: objText,
     });
@@ -484,6 +488,12 @@ export class GameEngine {
     this.elapsedTime += dt;
     if (Math.floor(this.elapsedTime) !== prevSec) {
       this._updateHUD();
+    }
+    if (this.elapsedTime >= this.timeLimitSec) {
+      this.state = "lose";
+      this._persistProgress();
+      this.ui.showLose(this.score);
+      return;
     }
 
     // Handle Space action
