@@ -254,7 +254,7 @@ export class GameEngine {
     const level = getLevel(this.levelIndex);
     this.worldRadius = level.worldRadius;
     this.elapsedTime = 0;
-    this.timeLimitSec = level.timeLimitSec || 120;
+    this.timeLimitSec = Number.isFinite(level.timeLimitSec) ? level.timeLimitSec : 120;
     this._updateViewTransform();
     this.collectedInLevel = 0;
 
@@ -440,7 +440,7 @@ export class GameEngine {
       this.repairTask && !this.repairSolved
         ? `Fix: ${this.repairTask.problem}${carryText}`
         : `${this.collectedInLevel}/${level.targetSparks} Energy Sparks${carryText}`;
-    const remaining = Math.max(0, this.timeLimitSec - this.elapsedTime);
+    const remaining = this.timeLimitSec > 0 ? Math.max(0, this.timeLimitSec - this.elapsedTime) : null;
     this.ui.updateHUD({
       health: this.player.health,
       maxHealth: this.player.maxHealth,
@@ -574,16 +574,18 @@ export class GameEngine {
 
     if (this.state !== "playing" || this.guideOpen || this.levelsOpen) return;
 
-    const prevSec = Math.floor(this.elapsedTime);
-    this.elapsedTime += dt;
-    if (Math.floor(this.elapsedTime) !== prevSec) {
-      this._updateHUD();
-    }
-    if (this.elapsedTime >= this.timeLimitSec) {
-      this.state = "lose";
-      this._persistProgress();
-      this.ui.showLose(this.score);
-      return;
+    if (this.timeLimitSec > 0) {
+      const prevSec = Math.floor(this.elapsedTime);
+      this.elapsedTime += dt;
+      if (Math.floor(this.elapsedTime) !== prevSec) {
+        this._updateHUD();
+      }
+      if (this.elapsedTime >= this.timeLimitSec) {
+        this.state = "lose";
+        this._persistProgress();
+        this.ui.showLose(this.score);
+        return;
+      }
     }
 
     // Handle Space action
@@ -630,11 +632,18 @@ export class GameEngine {
       }
     }
 
-    // Check hazard collisions
+    // Check hazard (virus/toxin) collisions with knockback
     for (const h of this.hazards) {
-      const dist = Math.hypot(this.player.x - h.x, this.player.y - h.y);
+      const dx = this.player.x - h.x;
+      const dy = this.player.y - h.y;
+      const dist = Math.hypot(dx, dy);
       if (dist < this.player.radius + h.radius - 2) {
         this._discover("toxin");
+        const nx = dist > 0.0001 ? dx / dist : 1;
+        const ny = dist > 0.0001 ? dy / dist : 0;
+        this.player.vx = nx * 240;
+        this.player.vy = ny * 240;
+        this.player.clearTarget();
         if (this.player.damage(1)) {
           this.audio.playHit();
           this._updateHUD();

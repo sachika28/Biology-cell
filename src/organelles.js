@@ -206,6 +206,27 @@ export function drawOrganelles(ctx, organelles) {
       ctx.beginPath();
       ctx.arc(0, 0, org.radius * 0.65, Math.PI * 1.15, Math.PI * 1.55);
       ctx.stroke();
+    } else if (org.type === "rough_er") {
+      // Folded conveyor channels dotted with tiny ribosomes
+      const rows = [-11, 0, 11];
+      for (const ry of rows) {
+        const w = ry === 0 ? org.radius * 1.1 : org.radius * 1.35;
+        ctx.fillStyle = "#1e5f74";
+        ctx.strokeStyle = "#7dd3fc";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-w, ry - 4, w * 2, 8, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Tiny ribosome bumps
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(-w * 0.6, ry - 4, 2.3, 0, Math.PI * 2);
+        ctx.arc(w * 0.5, ry - 4, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      labelY = org.radius + 17;
     } else if (org.type === "golgi") {
       // Stacked curved ribbons
       const offsets = [-11, 0, 11];

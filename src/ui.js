@@ -95,10 +95,14 @@ export class UIManager {
     this.scoreText.textContent = String(score);
     this.levelText.textContent = `${level}/${totalLevels}`;
 
-    const mins = Math.floor(timeSec / 60);
-    const secs = Math.floor(timeSec % 60);
     if (this.timeText) {
-      this.timeText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      if (timeSec === null || timeSec === undefined) {
+        this.timeText.textContent = "No Timer";
+      } else {
+        const mins = Math.floor(timeSec / 60);
+        const secs = Math.floor(timeSec % 60);
+        this.timeText.textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
     }
     if (this.repairsText) {
       this.repairsText.textContent = String(repairsDone);

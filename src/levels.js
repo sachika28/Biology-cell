@@ -1,13 +1,14 @@
 export const LEVELS = [
   {
     id: 1,
-    name: "Power Up the Cell",
-    objective: "Collect 6 golden Energy Sparks",
+    name: "Meet the Cell",
+    objective: "Follow the steps to repair the Mitochondria",
     worldRadius: 295,
-    targetSparks: 6,
-    timeLimitSec: 120,
-    teaches: ["nucleus", "mitochondria", "vacuole"],
-    introTip: "Use WASD, Arrow Keys, or click to move. Pick up a hex part from the Repair Station!",
+    targetSparks: 4,
+    timeLimitSec: 0,
+    isTutorial: true,
+    teaches: ["membrane", "nucleus", "mitochondria"],
+    introTip: "Step 1: Move with WASD, Arrow Keys, or click to visit a hex part at the Repair Station!",
     repairTask: {
       targetId: "mitochondria",
       problem: "The cell has no energy. What needs fixing?",
@@ -16,36 +17,36 @@ export const LEVELS = [
     },
     repairStation: { x: 0, y: 175, radius: 28, label: "Repair Station" },
     organelles: [
-      { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -15, radius: 44 },
+      { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -15, radius: 46 },
       { id: "mitochondria", type: "mitochondria", label: "Mitochondria", x: -165, y: -75, radius: 28, angle: -0.35 },
-      { id: "vacuole", type: "vacuole", label: "Vacuole", x: 165, y: -55, radius: 30 },
     ],
     hazards: [],
   },
   {
     id: 2,
-    name: "Control Center Check",
-    objective: "Collect 7 Energy Sparks & dodge the toxin",
-    worldRadius: 310,
+    name: "Protein Factory",
+    objective: "Build (Ribosome) → Fold (Rough ER) → Ship (Golgi Body)",
+    worldRadius: 315,
     targetSparks: 7,
-    timeLimitSec: 115,
-    teaches: ["ribosome"],
-    introTip: "A grumpy red toxin is drifting around. Slide around cell parts to stay safe.",
+    timeLimitSec: 120,
+    teaches: ["ribosome", "rough_er", "golgi", "vacuole"],
+    introTip: "Factory line: Ribosome builds, Rough ER folds, Golgi ships! Watch out—a slow virus is drifting near the top.",
     repairTask: {
-      targetId: "nucleus",
-      problem: "The cell lost its instructions. What needs fixing?",
-      clue: "Think of the manager's office—look for the big double-ring circle in the center.",
-      explanation: "The Nucleus is the manager's office that stores DNA (the cell's instruction book).",
+      targetId: "golgi",
+      problem: "The factory built and folded proteins, but can't ship them. What needs fixing?",
+      clue: "Think of the post office at the end of the factory line—look for the stacked curved ribbons.",
+      explanation: "The Golgi Body is the post office that packs and ships proteins to where they are needed.",
     },
-    repairStation: { x: 0, y: 190, radius: 28, label: "Repair Station" },
+    repairStation: { x: 0, y: 195, radius: 28, label: "Repair Station" },
     organelles: [
-      { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -20, radius: 44 },
-      { id: "mitochondria", type: "mitochondria", label: "Mitochondria", x: -175, y: -85, radius: 28, angle: 0.35 },
-      { id: "ribosome", type: "ribosome", label: "Ribosome", x: 170, y: -105, radius: 22 },
-      { id: "vacuole", type: "vacuole", label: "Vacuole", x: 165, y: 75, radius: 30 },
+      { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -15, radius: 42 },
+      { id: "ribosome", type: "ribosome", label: "Ribosome", x: -185, y: -75, radius: 22 },
+      { id: "rough_er", type: "rough_er", label: "Rough ER", x: -125, y: 75, radius: 24 },
+      { id: "golgi", type: "golgi", label: "Golgi Body", x: 165, y: 65, radius: 26 },
+      { id: "vacuole", type: "vacuole", label: "Vacuole", x: 175, y: -95, radius: 28 },
     ],
     hazards: [
-      { x: -145, y: 115, vx: 65, vy: -50, radius: 16 },
+      { x: 0, y: -175, vx: 42, vy: 18, radius: 16 },
     ],
   },
   {
@@ -143,7 +144,7 @@ export function validateLevels(levels = LEVELS) {
   const errors = [];
 
   for (const level of levels) {
-    if (!Number.isFinite(level.timeLimitSec) || level.timeLimitSec <= 0) {
+    if (!Number.isFinite(level.timeLimitSec) || level.timeLimitSec < 0) {
       errors.push(`Level ${level.id}: missing or invalid timeLimitSec`);
     }
     if (!Array.isArray(level.organelles) || level.organelles.length === 0) {
