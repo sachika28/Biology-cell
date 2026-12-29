@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Biology Cell (G0390)</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Biology Cell 2D educational game"></canvas>
+
+    <!-- HUD shown while playing -->
+    <header id="hud" class="hud hidden" aria-live="polite">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">Health</span>
+          <div id="health-bar" class="bar">
+            <div id="health-fill" class="bar-fill"></div>
+          </div>
+          <span id="health-text" class="hud-value">3/3</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Energy</span>
+          <span id="score-text" class="hud-value">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">Level</span>
+          <span id="level-text" class="hud-value">1</span>
+        </div>
+      </div>
+
+      <div class="hud-objective">
+        <span id="objective-text">Explore the cell!</span>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-guide" class="icon-btn" type="button" title="Cell Guide (H)">Guide</button>
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound (M)">Sound</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)">Pause</button>
+      </div>
+    </header>
+
+    <!-- Friendly plain-English tip toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main Menu Overlay -->
+    <section id="screen-menu" class="overlay">
+      <div class="card">
+        <div class="badge">G0390 • No Biology Experience Needed</div>
+        <h1>Biology Cell</h1>
+        <p class="subtitle">
+          Take a cozy trip inside a living cell! Move with <strong>Arrow Keys</strong> or <strong>WASD</strong> (or drag on the screen). Collect glowing energy bits, visit friendly cell parts, and dodge grumpy germs.
+        </p>
+        <div class="controls-row">
+          <button id="btn-play" class="btn primary" type="button">Start Exploring</button>
+          <button id="btn-menu-guide" class="btn secondary" type="button">Cell Guide</button>
+        </div>
+        <p id="best-score-text" class="meta">Best Energy: 0 • Highest Level: 1</p>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="screen-pause" class="overlay hidden">
+      <div class="card">
+        <h2>Paused</h2>
+        <p class="subtitle">Take a breather. The cell will wait for you.</p>
+        <div class="controls-row">
+          <button id="btn-resume" class="btn primary" type="button">Resume</button>
+          <button id="btn-restart-level" class="btn secondary" type="button">Restart Level</button>
+          <button id="btn-back-menu" class="btn secondary" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Level Clear Overlay -->
+    <section id="screen-clear" class="overlay hidden">
+      <div class="card">
+        <div class="badge">Great Job!</div>
+        <h2 id="clear-title">Level Complete</h2>
+        <p id="clear-summary" class="subtitle"></p>
+        <div class="controls-row">
+          <button id="btn-next-level" class="btn primary" type="button">Next Level</button>
+          <button id="btn-clear-menu" class="btn secondary" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="screen-gameover" class="overlay hidden">
+      <div class="card">
+        <div class="badge warn">Out of Health</div>
+        <h2>Cell Needs a Break</h2>
+        <p id="gameover-summary" class="subtitle"></p>
+        <div class="controls-row">
+          <button id="btn-retry" class="btn primary" type="button">Try Again</button>
+          <button id="btn-over-menu" class="btn secondary" type="button">Menu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cell Guide Modal -->
+    <section id="screen-guide" class="overlay hidden" aria-modal="true" role="dialog">
+      <div class="card guide-card">
+        <div class="guide-header">
+          <div>
+            <h2>Plain-English Cell Guide</h2>
+            <p class="meta">Discover cell parts by bumping gently into them while playing.</p>
+          </div>
+          <button id="btn-close-guide" class="icon-btn" type="button">Close</button>
+        </div>
+        <div id="guide-list" class="guide-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
