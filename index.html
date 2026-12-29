@@ -68,6 +68,7 @@
         </p>
         <div class="controls-row">
           <button id="btn-play" class="btn primary" type="button">Start Exploring</button>
+          <button id="btn-how-to-play" class="btn secondary" type="button">How to Play</button>
           <button id="btn-home-guide" class="btn secondary" type="button">Cell Guide</button>
           <button id="btn-home-mute" class="btn secondary" type="button">Sound: On</button>
         </div>
@@ -125,6 +126,21 @@
         <div class="controls-row">
           <button id="btn-retry" class="btn primary" type="button">Try Again</button>
           <button id="btn-lose-home" class="btn secondary" type="button">Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- How to Play Walkthrough Modal -->
+    <section id="screen-walkthrough" class="overlay hidden" aria-modal="true" role="dialog">
+      <div class="card">
+        <div class="badge" id="walkthrough-step-badge">Step 1 of 3</div>
+        <h2 id="walkthrough-title">Pick Up a Part</h2>
+        <div id="walkthrough-visual" style="margin: 14px auto; display: flex; justify-content: center;"></div>
+        <p id="walkthrough-text" class="subtitle"></p>
+        <div class="controls-row">
+          <button id="btn-wt-back" class="btn secondary" type="button">Back</button>
+          <button id="btn-wt-skip" class="btn secondary" type="button">Skip</button>
+          <button id="btn-wt-next" class="btn primary" type="button">Next</button>
         </div>
       </div>
     </section>

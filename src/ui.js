@@ -17,6 +17,13 @@ export class UIManager {
     this.screenLose = document.getElementById("screen-lose");
     this.screenGuide = document.getElementById("screen-guide");
     this.screenLevels = document.getElementById("screen-levels");
+    this.screenWalkthrough = document.getElementById("screen-walkthrough");
+    this.wtBadge = document.getElementById("walkthrough-step-badge");
+    this.wtTitle = document.getElementById("walkthrough-title");
+    this.wtVisual = document.getElementById("walkthrough-visual");
+    this.wtText = document.getElementById("walkthrough-text");
+    this.btnWtBack = document.getElementById("btn-wt-back");
+    this.btnWtNext = document.getElementById("btn-wt-next");
 
     this.bestScoreText = document.getElementById("best-score-text");
     this.clearTitle = document.getElementById("clear-title");
@@ -38,6 +45,10 @@ export class UIManager {
     };
 
     on("btn-play", handlers.onPlay);
+    on("btn-how-to-play", handlers.onOpenWalkthrough);
+    on("btn-wt-back", handlers.onWalkthroughBack);
+    on("btn-wt-next", handlers.onWalkthroughNext);
+    on("btn-wt-skip", handlers.onWalkthroughSkip);
     on("btn-home-guide", handlers.onOpenGuide);
     on("btn-home-mute", handlers.onToggleMute);
     on("btn-hud-home", handlers.onGoHome);
@@ -123,6 +134,20 @@ export class UIManager {
   showLose(score) {
     this.loseSummary.textContent = `You gathered ${score} energy sparks before getting bumped too many times. Want to try again?`;
     this.showScreen("lose");
+  }
+
+  toggleWalkthrough(show, step = null, index = 0, total = 3) {
+    if (!this.screenWalkthrough) return;
+    this.screenWalkthrough.classList.toggle("hidden", !show);
+    if (show && step) {
+      this.wtBadge.textContent = `Step ${index + 1} of ${total}`;
+      this.wtTitle.textContent = step.title;
+      this.wtVisual.innerHTML = step.svg;
+      this.wtText.textContent = step.text;
+      this.btnWtBack.disabled = index === 0;
+      this.btnWtBack.style.opacity = index === 0 ? "0.45" : "1";
+      this.btnWtNext.textContent = index === total - 1 ? "Done" : "Next";
+    }
   }
 
   toggleLevels(show, levels = [], currentIndex = 0, onSelect = null) {

@@ -37,6 +37,8 @@ export class GameEngine {
     this.state = "home";
     this.guideOpen = false;
     this.levelsOpen = false;
+    this.walkthroughOpen = false;
+    this.walkthroughStep = 0;
     this.levelIndex = 0;
     this.score = 0;
     this.elapsedTime = 0;
@@ -151,6 +153,22 @@ export class GameEngine {
         this.audio.playClick();
         this.startNewGame();
       },
+      onOpenWalkthrough: () => {
+        this.audio.playClick();
+        this.openWalkthrough();
+      },
+      onWalkthroughBack: () => {
+        this.audio.playClick();
+        this.stepWalkthrough(-1);
+      },
+      onWalkthroughNext: () => {
+        this.audio.playClick();
+        this.stepWalkthrough(1);
+      },
+      onWalkthroughSkip: () => {
+        this.audio.playClick();
+        this.closeWalkthrough();
+      },
       onOpenGuide: () => {
         this.audio.playClick();
         this.openGuide();
@@ -201,6 +219,9 @@ export class GameEngine {
     this.loadLevel(0);
     this.state = "home";
     this.ui.showScreen("home");
+    if (!this.save.walkthroughSeen) {
+      this.openWalkthrough();
+    }
 
     this.lastTime = performance.now();
     this.rafId = window.requestAnimationFrame((t) => this.loop(t));
@@ -262,6 +283,75 @@ export class GameEngine {
       ? `Problem: ${this.repairTask.problem} ${level.introTip}`
       : level.introTip;
     this.ui.showToast(introMsg, 5200);
+  }
+
+  _getWalkthroughSteps() {
+    return [
+      {
+        title: "Pick Up a Part",
+        text: "Move near a hex repair part at the Repair Station and press Space or click it.",
+        svg: `<svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
+          <rect x="4" y="4" width="212" height="82" rx="14" fill="#0d2f3d" stroke="rgba(78,230,200,0.45)" stroke-width="2"/>
+          <circle cx="150" cy="45" r="24" fill="none" stroke="#ffd166" stroke-width="2" stroke-dasharray="5 4"/>
+          <polygon points="150,31 162,38 162,52 150,59 138,52 138,38" fill="#ffd166" stroke="#fff8dc" stroke-width="2"/>
+          <rect x="48" y="31" width="28" height="28" rx="8" fill="#2ac4a8" stroke="#e8fffb" stroke-width="2"/>
+          <circle cx="57" cy="43" r="2.2" fill="#7fffe9"/><circle cx="67" cy="43" r="2.2" fill="#7fffe9"/>
+          <line x1="84" y1="45" x2="118" y2="45" stroke="#4ee6c8" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="118,39 130,45 118,51" fill="#4ee6c8"/>
+        </svg>`,
+      },
+      {
+        title: "Carry It to the Damaged Part",
+        text: "The bot carries one part at a time—follow the glowing dashed ring to the damaged organelle.",
+        svg: `<svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
+          <rect x="4" y="4" width="212" height="82" rx="14" fill="#0d2f3d" stroke="rgba(78,230,200,0.45)" stroke-width="2"/>
+          <rect x="44" y="31" width="28" height="28" rx="8" fill="#2ac4a8" stroke="#e8fffb" stroke-width="2"/>
+          <polygon points="82,36 90,41 90,49 82,54 74,49 74,41" fill="#ffd166" stroke="#fff8dc" stroke-width="1.5"/>
+          <line x1="98" y1="45" x2="128" y2="45" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="128,39 140,45 128,51" fill="#ffd166"/>
+          <circle cx="170" cy="45" r="22" fill="none" stroke="#ffd166" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <ellipse cx="170" cy="45" rx="17" ry="11" fill="#c9621d" stroke="#ffb870" stroke-width="2"/>
+        </svg>`,
+      },
+      {
+        title: "Place It to Repair!",
+        text: "Press Space or click near the damaged organelle to place the part and fix the cell.",
+        svg: `<svg viewBox="0 0 220 90" width="220" height="90" aria-hidden="true">
+          <rect x="4" y="4" width="212" height="82" rx="14" fill="#0d2f3d" stroke="rgba(78,230,200,0.45)" stroke-width="2"/>
+          <circle cx="110" cy="45" r="30" fill="rgba(78,230,200,0.18)" stroke="#4ee6c8" stroke-width="2.5"/>
+          <ellipse cx="110" cy="45" rx="22" ry="14" fill="#c9621d" stroke="#ffb870" stroke-width="2"/>
+          <polyline points="98,45 106,53 122,36" fill="none" stroke="#4ee6c8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`,
+      },
+    ];
+  }
+
+  openWalkthrough() {
+    this.walkthroughOpen = true;
+    this.walkthroughStep = 0;
+    const steps = this._getWalkthroughSteps();
+    this.ui.toggleWalkthrough(true, steps[0], 0, steps.length);
+  }
+
+  stepWalkthrough(delta) {
+    const steps = this._getWalkthroughSteps();
+    const next = this.walkthroughStep + delta;
+    if (next < 0) return;
+    if (next >= steps.length) {
+      this.closeWalkthrough();
+      return;
+    }
+    this.walkthroughStep = next;
+    this.ui.toggleWalkthrough(true, steps[next], next, steps.length);
+  }
+
+  closeWalkthrough() {
+    this.walkthroughOpen = false;
+    this.ui.toggleWalkthrough(false);
+    if (!this.save.walkthroughSeen) {
+      this.save.walkthroughSeen = true;
+      writeSave(this.save);
+    }
   }
 
   openGuide() {

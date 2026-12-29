@@ -5,6 +5,7 @@ const DEFAULT_SAVE = {
   highestLevel: 1,
   discovered: [],
   muted: false,
+  walkthroughSeen: false,
 };
 
 export function loadSave() {
@@ -17,6 +18,7 @@ export function loadSave() {
       highestLevel: Number.isFinite(parsed.highestLevel) ? Math.max(1, parsed.highestLevel) : 1,
       discovered: Array.isArray(parsed.discovered) ? [...new Set(parsed.discovered)] : [],
       muted: Boolean(parsed.muted),
+      walkthroughSeen: Boolean(parsed.walkthroughSeen),
     };
   } catch {
     return { ...DEFAULT_SAVE, discovered: [] };
