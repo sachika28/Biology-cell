@@ -17,6 +17,10 @@ export class UIManager {
     this.screenLose = document.getElementById("screen-lose");
     this.screenGuide = document.getElementById("screen-guide");
     this.screenLevels = document.getElementById("screen-levels");
+    this.screenOptions = document.getElementById("screen-options");
+    this.btnDiffEasy = document.getElementById("btn-diff-easy");
+    this.btnDiffMedium = document.getElementById("btn-diff-medium");
+    this.btnDiffHard = document.getElementById("btn-diff-hard");
     this.screenWalkthrough = document.getElementById("screen-walkthrough");
     this.wtBadge = document.getElementById("walkthrough-step-badge");
     this.wtTitle = document.getElementById("walkthrough-title");
@@ -45,6 +49,12 @@ export class UIManager {
     };
 
     on("btn-play", handlers.onPlay);
+    on("btn-home-levels", handlers.onOpenLevels);
+    on("btn-options", handlers.onOpenOptions);
+    on("btn-close-options", handlers.onCloseOptions);
+    on("btn-diff-easy", () => handlers.onSetDifficulty && handlers.onSetDifficulty("easy"));
+    on("btn-diff-medium", () => handlers.onSetDifficulty && handlers.onSetDifficulty("medium"));
+    on("btn-diff-hard", () => handlers.onSetDifficulty && handlers.onSetDifficulty("hard"));
     on("btn-how-to-play", handlers.onOpenWalkthrough);
     on("btn-wt-back", handlers.onWalkthroughBack);
     on("btn-wt-next", handlers.onWalkthroughNext);
@@ -155,18 +165,34 @@ export class UIManager {
     }
   }
 
-  toggleLevels(show, levels = [], currentIndex = 0, onSelect = null) {
+  toggleOptions(show, difficulty = "medium") {
+    if (!this.screenOptions) return;
+    this.screenOptions.classList.toggle("hidden", !show);
+    this.setDifficultyUI(difficulty);
+  }
+
+  setDifficultyUI(difficulty) {
+    if (!this.btnDiffEasy || !this.btnDiffMedium || !this.btnDiffHard) return;
+    this.btnDiffEasy.className = difficulty === "easy" ? "btn primary" : "btn secondary";
+    this.btnDiffMedium.className = difficulty === "medium" ? "btn primary" : "btn secondary";
+    this.btnDiffHard.className = difficulty === "hard" ? "btn primary" : "btn secondary";
+  }
+
+  toggleLevels(show, levels = [], currentIndex = 0, onSelect = null, highestLevel = 1) {
     if (!this.screenLevels) return;
     this.screenLevels.classList.toggle("hidden", !show);
     if (show && this.levelsList) {
       this.levelsList.innerHTML = "";
       levels.forEach((lvl, idx) => {
+        const unlocked = lvl.id <= highestLevel;
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = idx === currentIndex ? "btn primary" : "btn secondary";
-        btn.textContent = `Level ${lvl.id}`;
-        btn.title = lvl.name;
-        if (onSelect) {
+        btn.textContent = unlocked ? `Level ${lvl.id}` : `Locked ${lvl.id}`;
+        btn.title = unlocked ? lvl.name : `Complete Level ${lvl.id - 1} to unlock`;
+        btn.disabled = !unlocked;
+        btn.style.opacity = unlocked ? "1" : "0.45";
+        if (unlocked && onSelect) {
           btn.addEventListener("click", () => onSelect(idx));
         }
         this.levelsList.appendChild(btn);

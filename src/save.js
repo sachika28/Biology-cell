@@ -6,6 +6,7 @@ const DEFAULT_SAVE = {
   discovered: [],
   muted: false,
   walkthroughSeen: false,
+  difficulty: "medium",
 };
 
 export function loadSave() {
@@ -19,6 +20,7 @@ export function loadSave() {
       discovered: Array.isArray(parsed.discovered) ? [...new Set(parsed.discovered)] : [],
       muted: Boolean(parsed.muted),
       walkthroughSeen: Boolean(parsed.walkthroughSeen),
+      difficulty: ["easy", "medium", "hard"].includes(parsed.difficulty) ? parsed.difficulty : "medium",
     };
   } catch {
     return { ...DEFAULT_SAVE, discovered: [] };

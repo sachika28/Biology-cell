@@ -37,6 +37,7 @@ export class GameEngine {
     this.state = "home";
     this.guideOpen = false;
     this.levelsOpen = false;
+    this.optionsOpen = false;
     this.walkthroughOpen = false;
     this.walkthroughStep = 0;
     this.levelIndex = 0;
@@ -186,6 +187,23 @@ export class GameEngine {
         this.audio.playClick();
         this.closeLevels();
       },
+      onOpenOptions: () => {
+        this.audio.playClick();
+        this.optionsOpen = true;
+        this.ui.toggleOptions(true, this.save.difficulty);
+      },
+      onCloseOptions: () => {
+        this.audio.playClick();
+        this.optionsOpen = false;
+        this.ui.toggleOptions(false, this.save.difficulty);
+      },
+      onSetDifficulty: (diff) => {
+        this.audio.playClick();
+        this.save.difficulty = diff;
+        writeSave(this.save);
+        this.ui.setDifficultyUI(diff);
+        this.ui.showToast(`Difficulty set to ${diff.toUpperCase()}.`, 2200);
+      },
       onToggleMute: () => this.toggleMute(),
       onHint: () => {
         this.audio.playClick();
@@ -255,7 +273,14 @@ export class GameEngine {
     const level = getLevel(this.levelIndex);
     this.worldRadius = level.worldRadius;
     this.elapsedTime = 0;
-    this.timeLimitSec = Number.isFinite(level.timeLimitSec) ? level.timeLimitSec : 120;
+    const baseLimit = Number.isFinite(level.timeLimitSec) ? level.timeLimitSec : 120;
+    if (this.save.difficulty === "easy" || baseLimit === 0) {
+      this.timeLimitSec = 0;
+    } else if (this.save.difficulty === "hard") {
+      this.timeLimitSec = Math.max(45, Math.round(baseLimit * 0.75));
+    } else {
+      this.timeLimitSec = baseLimit;
+    }
     this._updateViewTransform();
     this.collectedInLevel = 0;
 
@@ -378,7 +403,7 @@ export class GameEngine {
       this.accumulator = 0;
       this.ui.showScreen("playing");
       this._updateViewTransform();
-    });
+    }, this.save.highestLevel);
   }
 
   closeLevels() {
