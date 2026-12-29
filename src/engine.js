@@ -533,7 +533,7 @@ export class GameEngine {
       if (bestPart) {
         this.player.carriedPart = bestPart;
         this.repairParts = this.repairParts.filter((p) => p !== bestPart);
-        this.audio.playClick();
+        this.audio.playPickup();
         this.ui.showToast("Picked up a repair part! Bring it to a cell part and press Space or click to place it.", 3000);
         this._updateHUD();
         return true;
@@ -562,7 +562,7 @@ export class GameEngine {
           }
           const bonus = Math.max(5, this.repairBonus);
           this.score += bonus;
-          this.audio.playLevelClear();
+          this.audio.playRepair();
           this._discover(nearbyOrg.id);
           this._persistProgress();
           this.ui.showToast(`Fixed! ${this.repairTask.explanation} (+${bonus} Energy bonus)`, 6000);
@@ -571,7 +571,7 @@ export class GameEngine {
         }
         this.mistakesInLevel += 1;
         this.repairBonus = Math.max(5, this.repairBonus - 5);
-        this.audio.playClick();
+        this.audio.playWrong();
         const entry = GUIDE_ENTRIES.find((g) => g.id === nearbyOrg.id);
         const explain = entry
           ? `${entry.name} (${entry.comparison}): ${entry.job}`
@@ -696,7 +696,7 @@ export class GameEngine {
         this.player.vy = ny * 240;
         this.player.clearTarget();
         if (this.player.damage(1)) {
-          this.audio.playHit();
+          this.audio.playHazardWarning();
           this._updateHUD();
           if (this.player.health <= 0) {
             this.state = "lose";
@@ -725,6 +725,12 @@ export class GameEngine {
         let stars = 1;
         if (this.mistakesInLevel <= 1 && this.hintsUsedInLevel <= 1) stars = 2;
         if (this.mistakesInLevel === 0 && this.hintsUsedInLevel === 0 && fastEnough) stars = 3;
+        if (!this.save.starsByLevel) this.save.starsByLevel = {};
+        const prevStars = this.save.starsByLevel[level.id] || 0;
+        if (stars > prevStars) {
+          this.save.starsByLevel[level.id] = stars;
+          writeSave(this.save);
+        }
         const recap = level.organelles
           .map((o) => {
             const g = GUIDE_ENTRIES.find((item) => item.id === o.id);

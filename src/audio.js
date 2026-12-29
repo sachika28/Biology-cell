@@ -64,6 +64,24 @@ export class AudioSystem {
     this.playTone(190, 0.18, "sawtooth", 0.08, 95);
   }
 
+  playPickup() {
+    this.playTone(460, 0.09, "triangle", 0.08, 620);
+  }
+
+  playRepair() {
+    this.playTone(523.25, 0.12, "triangle", 0.08, 659.25);
+    setTimeout(() => this.playTone(783.99, 0.18, "sine", 0.08), 85);
+  }
+
+  playWrong() {
+    this.playTone(230, 0.14, "sawtooth", 0.06, 170);
+  }
+
+  playHazardWarning() {
+    this.playTone(180, 0.12, "square", 0.06, 120);
+    setTimeout(() => this.playTone(150, 0.12, "square", 0.05, 100), 110);
+  }
+
   playLevelClear() {
     const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((n, i) => {
