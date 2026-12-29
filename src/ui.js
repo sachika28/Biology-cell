@@ -134,9 +134,10 @@ export class UIManager {
     this.hud.classList.toggle("hidden", name === "home");
   }
 
-  showLevelComplete(levelName, score) {
-    this.clearTitle.textContent = `${levelName} Complete!`;
-    this.clearSummary.textContent = `You collected ${score} energy sparks so far. Ready for the next part of the cell?`;
+  showLevelComplete(levelName, score, stars = 3, recap = "") {
+    const starText = "★".repeat(Math.max(1, Math.min(3, stars))) + "☆".repeat(Math.max(0, 3 - stars));
+    this.clearTitle.textContent = `${levelName} Complete! ${starText}`;
+    this.clearSummary.textContent = `Score: ${score}${recap ? `  •  ${recap}` : ""}`;
     this.showScreen("level_complete");
   }
 

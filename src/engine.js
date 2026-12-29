@@ -215,7 +215,7 @@ export class GameEngine {
       },
       onRestartLevel: () => {
         this.audio.playClick();
-        this.loadLevel(this.levelIndex);
+        this.loadLevel(this.levelIndex, this.state === "level_complete");
         this.state = "playing";
         this.accumulator = 0;
         this.ui.showScreen("playing");
@@ -268,11 +268,13 @@ export class GameEngine {
     this._updateViewTransform();
   }
 
-  loadLevel(index) {
+  loadLevel(index, shufflePositions = false) {
     this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const level = getLevel(this.levelIndex);
     this.worldRadius = level.worldRadius;
     this.elapsedTime = 0;
+    this.hintsUsedInLevel = 0;
+    this.mistakesInLevel = 0;
     const baseLimit = Number.isFinite(level.timeLimitSec) ? level.timeLimitSec : 120;
     if (this.save.difficulty === "easy" || baseLimit === 0) {
       this.timeLimitSec = 0;
@@ -284,7 +286,18 @@ export class GameEngine {
     this._updateViewTransform();
     this.collectedInLevel = 0;
 
-    this.organelles = createOrganelles(level.organelles);
+    const orgDefs = shufflePositions
+      ? (() => {
+          const slots = level.organelles.map((o) => ({ x: o.x, y: o.y }));
+          for (let i = slots.length - 1; i > 0; i -= 1) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [slots[i], slots[j]] = [slots[j], slots[i]];
+          }
+          return level.organelles.map((o, i) => ({ ...o, x: slots[i].x, y: slots[i].y }));
+        })()
+      : level.organelles;
+
+    this.organelles = createOrganelles(orgDefs);
     this.repairTask = level.repairTask || null;
     this.repairSolved = !this.repairTask;
     this.hintStage = 0;
@@ -487,6 +500,7 @@ export class GameEngine {
       this.ui.showToast("The repair is done! Collect the remaining golden Energy Sparks to finish.", 3200);
       return;
     }
+    this.hintsUsedInLevel += 1;
     this.repairBonus = Math.max(5, this.repairBonus - 5);
     if (this.hintStage === 0) {
       this.hintStage = 1;
@@ -555,6 +569,7 @@ export class GameEngine {
           this._updateHUD();
           return true;
         }
+        this.mistakesInLevel += 1;
         this.repairBonus = Math.max(5, this.repairBonus - 5);
         this.audio.playClick();
         const entry = GUIDE_ENTRIES.find((g) => g.id === nearbyOrg.id);
@@ -706,8 +721,18 @@ export class GameEngine {
         this.state = "win";
         this.ui.showWin(this.score, this.repairsDone);
       } else {
+        const fastEnough = this.timeLimitSec === 0 || this.elapsedTime <= this.timeLimitSec * 0.75;
+        let stars = 1;
+        if (this.mistakesInLevel <= 1 && this.hintsUsedInLevel <= 1) stars = 2;
+        if (this.mistakesInLevel === 0 && this.hintsUsedInLevel === 0 && fastEnough) stars = 3;
+        const recap = level.organelles
+          .map((o) => {
+            const g = GUIDE_ENTRIES.find((item) => item.id === o.id);
+            return g ? `${g.name} (${g.comparison})` : o.label;
+          })
+          .join(" • ");
         this.state = "level_complete";
-        this.ui.showLevelComplete(level.name, this.score);
+        this.ui.showLevelComplete(level.name, this.score, stars, recap);
       }
     }
   }
