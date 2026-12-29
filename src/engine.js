@@ -48,6 +48,7 @@ export class GameEngine {
     this.organelles = [];
     this.sparks = [];
     this.hazards = [];
+    this.wasteBlobs = [];
     this.repairParts = [];
     this.repairStation = null;
     this.ambientMotes = this._createAmbientMotes(28);
@@ -268,6 +269,7 @@ export class GameEngine {
       if (target) target.damaged = true;
     }
     this.hazards = createHazards(level.hazards);
+    this.wasteBlobs = (level.wasteBlobs || []).map((w) => ({ ...w, cleared: false }));
     this.repairStation = level.repairStation || { x: 0, y: this.worldRadius * 0.6, radius: 28, label: "Repair Station" };
     this.repairParts = this._createRepairParts(this.repairStation);
     this.player.reset(this.repairStation.x, this.repairStation.y - 52, 3);
@@ -514,6 +516,11 @@ export class GameEngine {
           nearbyOrg.highlight = 1;
           this.repairSolved = true;
           this.repairsDone += 1;
+          if (nearbyOrg.id === "lysosome") {
+            this.wasteBlobs.forEach((w) => {
+              w.cleared = true;
+            });
+          }
           const bonus = Math.max(5, this.repairBonus);
           this.score += bonus;
           this.audio.playLevelClear();
@@ -603,7 +610,11 @@ export class GameEngine {
     }
 
     const move = this.input.getMoveVector();
-    const touchedMembrane = this.player.update(dt, move, this.worldRadius);
+    const inWaste = this.wasteBlobs.some(
+      (w) => !w.cleared && Math.hypot(this.player.x - w.x, this.player.y - w.y) < w.radius + this.player.radius * 0.6
+    );
+    const speedMove = inWaste ? { x: move.x * 0.45, y: move.y * 0.45 } : move;
+    const touchedMembrane = this.player.update(dt, speedMove, this.worldRadius);
     if (touchedMembrane) {
       this._discover("membrane");
     }
@@ -746,6 +757,21 @@ export class GameEngine {
       ctx.beginPath();
       ctx.arc(this.player.target.x, this.player.target.y, 9, 0, Math.PI * 2);
       ctx.stroke();
+    }
+
+    // Waste blobs (slow the bot until a lysosome clears them)
+    for (const w of this.wasteBlobs) {
+      if (w.cleared) continue;
+      ctx.save();
+      ctx.fillStyle = "rgba(138, 154, 91, 0.45)";
+      ctx.strokeStyle = "#b5c976";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
 
     drawRepairStation(ctx, this.repairStation);

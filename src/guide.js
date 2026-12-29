@@ -48,6 +48,14 @@ export const GUIDE_ENTRIES = [
     svg: `<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true"><rect x="9" y="13" width="38" height="8" rx="4" fill="#1e5f74" stroke="#7dd3fc" stroke-width="2"/><rect x="13" y="25" width="30" height="8" rx="4" fill="#1e5f74" stroke="#7dd3fc" stroke-width="2"/><rect x="9" y="37" width="38" height="8" rx="4" fill="#1e5f74" stroke="#7dd3fc" stroke-width="2"/><circle cx="17" cy="13" r="2.2" fill="#ffd166"/><circle cx="36" cy="13" r="2.2" fill="#ffd166"/><circle cx="28" cy="25" r="2.2" fill="#ffd166"/><circle cx="21" cy="37" r="2.2" fill="#ffd166"/></svg>`,
   },
   {
+    id: "smooth_er",
+    name: "Smooth ER",
+    comparison: "The Oil & Fat Workshop",
+    job: "It makes fats (oils that build membranes) and helps clean up bad chemicals.",
+    color: "#38bdf8",
+    svg: `<svg viewBox="0 0 56 56" width="48" height="48" aria-hidden="true"><rect x="10" y="14" width="36" height="7" rx="3.5" fill="#0f4c5c" stroke="#38bdf8" stroke-width="2"/><rect x="14" y="25" width="28" height="7" rx="3.5" fill="#0f4c5c" stroke="#38bdf8" stroke-width="2"/><rect x="10" y="36" width="36" height="7" rx="3.5" fill="#0f4c5c" stroke="#38bdf8" stroke-width="2"/></svg>`,
+  },
+  {
     id: "golgi",
     name: "Golgi Body",
     comparison: "The Post Office",

@@ -227,6 +227,37 @@ export function drawOrganelles(ctx, organelles) {
         ctx.fill();
       }
       labelY = org.radius + 17;
+    } else if (org.type === "smooth_er") {
+      // Smooth curved tubes without ribosome bumps
+      const rows = [-10, 0, 10];
+      for (const ry of rows) {
+        const w = ry === 0 ? org.radius * 0.95 : org.radius * 1.25;
+        ctx.fillStyle = "#0f4c5c";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-w, ry - 3.5, w * 2, 7, 3.5);
+        ctx.fill();
+        ctx.stroke();
+      }
+      labelY = org.radius + 17;
+    } else if (org.type === "lysosome") {
+      // Recycling circle with inner enzyme dots
+      ctx.fillStyle = "#8c2b3a";
+      ctx.strokeStyle = "#ff9aa2";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, org.radius + wobble * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffd6d6";
+      ctx.beginPath();
+      ctx.arc(-8, -5, 4, 0, Math.PI * 2);
+      ctx.arc(8, 2, 4.5, 0, Math.PI * 2);
+      ctx.arc(-2, 10, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      labelY = org.radius + 17;
     } else if (org.type === "golgi") {
       // Stacked curved ribbons
       const offsets = [-11, 0, 11];
