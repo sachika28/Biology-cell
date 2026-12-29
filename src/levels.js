@@ -5,7 +5,12 @@ export const LEVELS = [
     objective: "Collect 6 golden Energy Sparks",
     worldRadius: 295,
     targetSparks: 6,
-    introTip: "Use WASD, Arrow Keys, or click to move. Pick up hex parts from the Repair Station with Space or a click!",
+    introTip: "Use WASD, Arrow Keys, or click to move. Pick up a hex part from the Repair Station to fix the problem!",
+    repairTask: {
+      targetId: "mitochondria",
+      problem: "The cell has no energy. What needs fixing?",
+      explanation: "Mitochondria is the power station that makes energy (ATP) for the cell.",
+    },
     repairStation: { x: 0, y: 175, radius: 28, label: "Repair Station" },
     organelles: [
       { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -15, radius: 44 },
@@ -21,6 +26,11 @@ export const LEVELS = [
     worldRadius: 315,
     targetSparks: 8,
     introTip: "New visitor! A grumpy red toxin is drifting around. Slide around cell parts to stay safe.",
+    repairTask: {
+      targetId: "nucleus",
+      problem: "The cell lost its instructions. What needs fixing?",
+      explanation: "The Nucleus is the manager's office that stores DNA (the cell's instruction book).",
+    },
     repairStation: { x: 0, y: 195, radius: 28, label: "Repair Station" },
     organelles: [
       { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -20, radius: 44 },
@@ -39,6 +49,11 @@ export const LEVELS = [
     worldRadius: 330,
     targetSparks: 10,
     introTip: "Final cell zone! Collect all 10 Energy Sparks while avoiding the two toxins.",
+    repairTask: {
+      targetId: "golgi",
+      problem: "The cell can't pack and ship supplies. What needs fixing?",
+      explanation: "The Golgi Body is the post office that packs and ships proteins to where they are needed.",
+    },
     repairStation: { x: 0, y: 210, radius: 28, label: "Repair Station" },
     organelles: [
       { id: "nucleus", type: "nucleus", label: "Nucleus", x: 0, y: -25, radius: 46 },

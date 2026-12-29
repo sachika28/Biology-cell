@@ -246,6 +246,19 @@ export function drawOrganelles(ctx, organelles) {
     }
 
     drawLabelPill(ctx, org.label, labelY);
+
+    if (org.damaged) {
+      const pulseR = org.radius + 10 + Math.sin(org.phase * 3) * 4;
+      ctx.save();
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 }

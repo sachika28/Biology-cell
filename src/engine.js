@@ -206,6 +206,12 @@ export class GameEngine {
     this.collectedInLevel = 0;
 
     this.organelles = createOrganelles(level.organelles);
+    this.repairTask = level.repairTask || null;
+    this.repairSolved = !this.repairTask;
+    if (this.repairTask) {
+      const target = this.organelles.find((o) => o.id === this.repairTask.targetId);
+      if (target) target.damaged = true;
+    }
     this.hazards = createHazards(level.hazards);
     this.repairStation = level.repairStation || { x: 0, y: this.worldRadius * 0.6, radius: 28, label: "Repair Station" };
     this.repairParts = this._createRepairParts(this.repairStation);
@@ -218,7 +224,10 @@ export class GameEngine {
     ]);
 
     this._updateHUD();
-    this.ui.showToast(`${level.introTip} Press Space or click a hex part to pick it up and place it!`, 4800);
+    const introMsg = this.repairTask
+      ? `Problem: ${this.repairTask.problem} ${level.introTip}`
+      : level.introTip;
+    this.ui.showToast(introMsg, 5200);
   }
 
   openGuide() {
@@ -283,12 +292,16 @@ export class GameEngine {
   _updateHUD() {
     const level = getLevel(this.levelIndex);
     const carryText = this.player.carriedPart ? " • Carrying Part" : "";
+    const objText =
+      this.repairTask && !this.repairSolved
+        ? `Fix: ${this.repairTask.problem}${carryText}`
+        : `${this.collectedInLevel}/${level.targetSparks} Energy Sparks${carryText}`;
     this.ui.updateHUD({
       health: this.player.health,
       maxHealth: this.player.maxHealth,
       score: this.score,
       level: level.id,
-      objective: `${this.collectedInLevel}/${level.targetSparks} Energy Sparks${carryText}`,
+      objective: objText,
     });
   }
 
@@ -325,6 +338,28 @@ export class GameEngine {
     );
 
     if (nearbyOrg) {
+      if (this.repairTask && !this.repairSolved) {
+        if (nearbyOrg.id === this.repairTask.targetId) {
+          this.player.carriedPart = null;
+          nearbyOrg.damaged = false;
+          nearbyOrg.highlight = 1;
+          this.repairSolved = true;
+          this.score += 30;
+          this.audio.playLevelClear();
+          this._discover(nearbyOrg.id);
+          this._persistProgress();
+          this.ui.showToast(`Fixed! ${this.repairTask.explanation}`, 6000);
+          this._updateHUD();
+          return true;
+        }
+        this.audio.playHit();
+        this.ui.showToast(
+          `Not quite the ${nearbyOrg.label}. Hint: ${this.repairTask.problem} Open Guide (G) for help!`,
+          4200
+        );
+        return true;
+      }
+
       this.player.carriedPart = null;
       nearbyOrg.highlight = 1;
       this.score += 20;
