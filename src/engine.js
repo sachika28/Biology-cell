@@ -15,6 +15,11 @@ import { createHazards, updateHazards, drawHazards } from "./hazards.js";
 import { LEVELS, getLevel } from "./levels.js";
 import { UIManager } from "./ui.js";
 
+const FIXED_DT = 1 / 60;
+const MAX_FRAME_DT = 0.25;
+const PICKUP_RADIUS = 38;
+const PLACE_ORGANELLE_PADDING = 34;
+
 export class GameEngine {
   constructor(canvas) {
     this.canvas = canvas;
@@ -27,7 +32,8 @@ export class GameEngine {
     this.ui = new UIManager();
     this.player = new Player();
 
-    this.state = "menu"; // menu | playing | paused | level_clear | victory | game_over
+    // Explicit states: home | playing | paused | level_complete | win | lose
+    this.state = "home";
     this.guideOpen = false;
     this.levelIndex = 0;
     this.score = 0;
@@ -35,14 +41,31 @@ export class GameEngine {
     this.organelles = [];
     this.sparks = [];
     this.hazards = [];
+    this.repairParts = [];
     this.ambientMotes = this._createAmbientMotes(28);
+
     this.rafId = null;
     this.lastTime = 0;
+    this.accumulator = 0;
+
     this.width = 0;
     this.height = 0;
     this.worldRadius = LEVELS[0].worldRadius;
+    this.viewScale = 1;
+    this.viewCenterX = 0;
+    this.viewCenterY = 0;
 
     this._onResize = () => this.resize();
+    this._onVisibilityChange = () => {
+      if (document.hidden && this.state === "playing") {
+        this.pauseGame("Paused while you were away.");
+      }
+    };
+    this._onWindowBlur = () => {
+      if (this.state === "playing") {
+        this.pauseGame("Paused while the window was inactive.");
+      }
+    };
     this._onShortcut = (e) => {
       if (e.code === "KeyP" || e.code === "Escape") {
         if (this.guideOpen) {
@@ -69,9 +92,35 @@ export class GameEngine {
     }));
   }
 
+  _createRepairParts() {
+    const r = this.worldRadius * 0.68;
+    return [
+      { id: "part_1", x: -r * 0.72, y: r * 0.35, color: "#ffd166", radius: 11, placed: false },
+      { id: "part_2", x: r * 0.72, y: -r * 0.25, color: "#74e8ff", radius: 11, placed: false },
+    ];
+  }
+
+  screenToWorld(canvasX, canvasY) {
+    return {
+      x: (canvasX - this.viewCenterX) / this.viewScale,
+      y: (canvasY - this.viewCenterY) / this.viewScale,
+    };
+  }
+
+  _updateViewTransform() {
+    const available = Math.min(this.width, this.height) * 0.86;
+    this.viewScale = Math.max(0.25, Math.min(1.25, available / (this.worldRadius * 2)));
+    this.viewCenterX = this.width / 2;
+    this.viewCenterY = this.height / 2 + 12;
+  }
+
   init() {
     this.resize();
+    this.input.setWorldTransform((x, y) => this.screenToWorld(x, y));
+
     window.addEventListener("resize", this._onResize);
+    document.addEventListener("visibilitychange", this._onVisibilityChange);
+    window.addEventListener("blur", this._onWindowBlur);
     window.addEventListener("keydown", this._onShortcut);
     this.input.attach();
 
@@ -99,32 +148,30 @@ export class GameEngine {
         this.audio.playClick();
         this.loadLevel(this.levelIndex);
         this.state = "playing";
+        this.accumulator = 0;
         this.ui.showScreen("playing");
       },
       onNextLevel: () => {
         this.audio.playClick();
-        if (this.state === "victory") {
-          this.startNewGame();
-        } else {
-          this.loadLevel(this.levelIndex + 1);
-          this.state = "playing";
-          this.ui.showScreen("playing");
-        }
+        this.loadLevel(this.levelIndex + 1);
+        this.state = "playing";
+        this.accumulator = 0;
+        this.ui.showScreen("playing");
       },
-      onBackToMenu: () => {
+      onGoHome: () => {
         this.audio.playClick();
-        this.state = "menu";
+        this.state = "home";
         this.ui.updateMenuStats(this.save);
-        this.ui.showScreen("menu");
+        this.ui.showScreen("home");
       },
     });
 
     this.loadLevel(0);
-    this.state = "menu";
-    this.ui.showScreen("menu");
+    this.state = "home";
+    this.ui.showScreen("home");
 
     this.lastTime = performance.now();
-    this.loop(this.lastTime);
+    this.rafId = window.requestAnimationFrame((t) => this.loop(t));
   }
 
   resize() {
@@ -134,6 +181,7 @@ export class GameEngine {
     this.canvas.width = Math.floor(this.width * dpr);
     this.canvas.height = Math.floor(this.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._updateViewTransform();
   }
 
   startNewGame() {
@@ -141,6 +189,7 @@ export class GameEngine {
     this.levelIndex = 0;
     this.loadLevel(0);
     this.state = "playing";
+    this.accumulator = 0;
     this.ui.showScreen("playing");
   }
 
@@ -148,18 +197,21 @@ export class GameEngine {
     this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, index));
     const level = getLevel(this.levelIndex);
     this.worldRadius = level.worldRadius;
+    this._updateViewTransform();
     this.collectedInLevel = 0;
 
     this.organelles = createOrganelles(level.organelles);
     this.hazards = createHazards(level.hazards);
+    this.repairParts = this._createRepairParts();
     this.player.reset(0, this.worldRadius * 0.58, 3);
     this.sparks = createEnergySparks(level.targetSparks, this.worldRadius, [
       ...this.organelles,
+      ...this.repairParts,
       { x: this.player.x, y: this.player.y, radius: 42 },
     ]);
 
     this._updateHUD();
-    this.ui.showToast(level.introTip, 4200);
+    this.ui.showToast(`${level.introTip} Press Space or click a hex part to pick it up and place it!`, 4800);
   }
 
   openGuide() {
@@ -172,12 +224,23 @@ export class GameEngine {
     this.ui.toggleGuide(false);
   }
 
+  pauseGame(toastMessage = null) {
+    if (this.state !== "playing") return;
+    this.state = "paused";
+    this.accumulator = 0;
+    this.ui.showScreen("paused");
+    if (toastMessage) {
+      this.ui.showToast(toastMessage, 2400);
+    }
+  }
+
   togglePause() {
     if (this.state === "playing") {
-      this.state = "paused";
-      this.ui.showScreen("paused");
+      this.pauseGame();
     } else if (this.state === "paused") {
       this.state = "playing";
+      this.accumulator = 0;
+      this.lastTime = performance.now();
       this.ui.showScreen("playing");
     }
   }
@@ -212,16 +275,81 @@ export class GameEngine {
 
   _updateHUD() {
     const level = getLevel(this.levelIndex);
+    const carryText = this.player.carriedPart ? " • Carrying Part" : "";
     this.ui.updateHUD({
       health: this.player.health,
       maxHealth: this.player.maxHealth,
       score: this.score,
       level: level.id,
-      objective: `${this.collectedInLevel}/${level.targetSparks} Energy Sparks`,
+      objective: `${this.collectedInLevel}/${level.targetSparks} Energy Sparks${carryText}`,
     });
   }
 
-  update(dt) {
+  _tryPickupOrPlace(targetPoint = null) {
+    if (!this.player.carriedPart) {
+      let bestPart = null;
+      let bestDist = PICKUP_RADIUS;
+      for (const part of this.repairParts) {
+        if (part.placed) continue;
+        const distPlayer = Math.hypot(this.player.x - part.x, this.player.y - part.y);
+        const distClick = targetPoint
+          ? Math.hypot(targetPoint.x - part.x, targetPoint.y - part.y)
+          : distPlayer;
+        if (distPlayer <= PICKUP_RADIUS && distClick <= PICKUP_RADIUS && distPlayer <= bestDist) {
+          bestDist = distPlayer;
+          bestPart = part;
+        }
+      }
+      if (bestPart) {
+        this.player.carriedPart = bestPart;
+        this.repairParts = this.repairParts.filter((p) => p !== bestPart);
+        this.audio.playClick();
+        this.ui.showToast("Picked up a repair part! Bring it to a cell part and press Space or click to place it.", 3000);
+        this._updateHUD();
+        return true;
+      }
+      return false;
+    }
+
+    // Carrying a part: check if placing near an organelle
+    const part = this.player.carriedPart;
+    const nearbyOrg = this.organelles.find(
+      (org) => Math.hypot(this.player.x - org.x, this.player.y - org.y) <= org.radius + this.player.radius + PLACE_ORGANELLE_PADDING
+    );
+
+    if (nearbyOrg) {
+      this.player.carriedPart = null;
+      nearbyOrg.highlight = 1;
+      this.score += 20;
+      this.audio.playDiscover();
+      this._discover(nearbyOrg.id);
+      this._persistProgress();
+      this.ui.showToast(`Nice! Placed repair part near the ${nearbyOrg.label} (+20 Energy).`, 3200);
+      this._updateHUD();
+      return true;
+    }
+
+    // Place the part gently on the floor inside the cell
+    const angle = this.player.facingAngle;
+    const dropX = this.player.x + Math.cos(angle) * 26;
+    const dropY = this.player.y + Math.sin(angle) * 26;
+    const dropDist = Math.hypot(dropX, dropY);
+    const maxDist = this.worldRadius - 26;
+    const clampedX = dropDist > maxDist ? (dropX / dropDist) * maxDist : dropX;
+    const clampedY = dropDist > maxDist ? (dropY / dropDist) * maxDist : dropY;
+
+    this.repairParts.push({
+      ...part,
+      x: clampedX,
+      y: clampedY,
+    });
+    this.player.carriedPart = null;
+    this.audio.playClick();
+    this._updateHUD();
+    return true;
+  }
+
+  fixedUpdate(dt) {
     for (const m of this.ambientMotes) {
       m.angle += m.speed * dt;
     }
@@ -231,29 +359,34 @@ export class GameEngine {
 
     if (this.state !== "playing" || this.guideOpen) return;
 
+    // Handle Space action
+    if (this.input.consumeAction()) {
+      this._tryPickupOrPlace(null);
+    }
+
+    // Handle click (either pick up/place nearby, or click-to-move)
+    const click = this.input.consumeClick();
+    if (click) {
+      const interacted = this._tryPickupOrPlace(click);
+      if (!interacted) {
+        this.player.setTarget(click.x, click.y);
+      }
+    }
+
     const move = this.input.getMoveVector();
     const touchedMembrane = this.player.update(dt, move, this.worldRadius);
     if (touchedMembrane) {
       this._discover("membrane");
     }
 
-    updateHazards(this.hazards, dt, this.worldRadius);
-
-    // Gentle organelle collisions (educational discovery + soft pushback)
-    for (const org of this.organelles) {
-      const dx = this.player.x - org.x;
-      const dy = this.player.y - org.y;
-      const dist = Math.hypot(dx, dy);
-      const minDist = this.player.radius + org.radius;
-      if (dist < minDist && dist > 0) {
-        const nx = dx / dist;
-        const ny = dy / dist;
-        this.player.x = org.x + nx * minDist;
-        this.player.y = org.y + ny * minDist;
-        org.highlight = 1;
-        this._discover(org.id);
-      }
+    // Smooth sliding collisions around organelles
+    const hitOrganelles = this.player.resolveOrganelleCollisions(this.organelles);
+    for (const org of hitOrganelles) {
+      org.highlight = 1;
+      this._discover(org.id);
     }
+
+    updateHazards(this.hazards, dt, this.worldRadius);
 
     // Collect Energy Sparks
     for (const spark of this.sparks) {
@@ -279,26 +412,53 @@ export class GameEngine {
           this.audio.playHit();
           this._updateHUD();
           if (this.player.health <= 0) {
-            this.state = "game_over";
+            this.state = "lose";
             this._persistProgress();
-            this.ui.showGameOver(this.score);
+            this.ui.showLose(this.score);
             return;
           }
         }
       }
     }
 
-    // Check level completion
+    // Check level completion / win
     const level = getLevel(this.levelIndex);
     if (this.collectedInLevel >= level.targetSparks) {
       this.audio.playLevelClear();
-      const isVictory = this.levelIndex >= LEVELS.length - 1;
-      if (!isVictory && this.levelIndex + 2 > this.save.highestLevel) {
+      const isWin = this.levelIndex >= LEVELS.length - 1;
+      if (!isWin && this.levelIndex + 2 > this.save.highestLevel) {
         this.save.highestLevel = this.levelIndex + 2;
       }
       this._persistProgress();
-      this.state = isVictory ? "victory" : "level_clear";
-      this.ui.showLevelClear(level.name, this.score, isVictory);
+      if (isWin) {
+        this.state = "win";
+        this.ui.showWin(this.score);
+      } else {
+        this.state = "level_complete";
+        this.ui.showLevelComplete(level.name, this.score);
+      }
+    }
+  }
+
+  _drawRepairParts(ctx) {
+    for (const part of this.repairParts) {
+      ctx.save();
+      ctx.translate(part.x, part.y);
+      ctx.fillStyle = part.color;
+      ctx.strokeStyle = "#fff8dc";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i += 1) {
+        const a = (i * Math.PI) / 3;
+        const px = Math.cos(a) * part.radius;
+        const py = Math.sin(a) * part.radius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
     }
   }
 
@@ -306,13 +466,9 @@ export class GameEngine {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
-    // Fit cell nicely on any screen size
-    const available = Math.min(this.width, this.height) * 0.86;
-    const scale = Math.min(1.15, available / (this.worldRadius * 2));
-
     ctx.save();
-    ctx.translate(this.width / 2, this.height / 2 + 12);
-    ctx.scale(scale, scale);
+    ctx.translate(this.viewCenterX, this.viewCenterY);
+    ctx.scale(this.viewScale, this.viewScale);
 
     // Cytoplasm (jelly inside the cell)
     const cellGrad = ctx.createRadialGradient(0, 0, 20, 0, 0, this.worldRadius);
@@ -347,7 +503,17 @@ export class GameEngine {
     ctx.arc(0, 0, this.worldRadius - 7, 0, Math.PI * 2);
     ctx.stroke();
 
+    // Subtle click-to-move destination ring
+    if (this.player.target) {
+      ctx.strokeStyle = "rgba(78, 230, 200, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.player.target.x, this.player.target.y, 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     drawOrganelles(ctx, this.organelles);
+    this._drawRepairParts(ctx);
     drawSparks(ctx, this.sparks);
     drawHazards(ctx, this.hazards);
     this.player.draw(ctx);
@@ -356,12 +522,18 @@ export class GameEngine {
   }
 
   loop(timestamp) {
-    const dt = Math.min(0.05, Math.max(0, (timestamp - this.lastTime) / 1000));
+    const rawDt = Math.max(0, (timestamp - this.lastTime) / 1000);
     this.lastTime = timestamp;
 
-    this.update(dt);
-    this.render();
+    const frameDt = Math.min(MAX_FRAME_DT, rawDt);
+    this.accumulator += frameDt;
 
+    while (this.accumulator >= FIXED_DT) {
+      this.fixedUpdate(FIXED_DT);
+      this.accumulator -= FIXED_DT;
+    }
+
+    this.render();
     this.rafId = window.requestAnimationFrame((t) => this.loop(t));
   }
 }

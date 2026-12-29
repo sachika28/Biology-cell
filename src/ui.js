@@ -8,19 +8,21 @@ export class UIManager {
     this.objectiveText = document.getElementById("objective-text");
     this.toast = document.getElementById("toast");
 
-    this.screenMenu = document.getElementById("screen-menu");
+    this.screenHome = document.getElementById("screen-home");
     this.screenPause = document.getElementById("screen-pause");
-    this.screenClear = document.getElementById("screen-clear");
-    this.screenGameOver = document.getElementById("screen-gameover");
+    this.screenLevelComplete = document.getElementById("screen-level-complete");
+    this.screenWin = document.getElementById("screen-win");
+    this.screenLose = document.getElementById("screen-lose");
     this.screenGuide = document.getElementById("screen-guide");
 
     this.bestScoreText = document.getElementById("best-score-text");
     this.clearTitle = document.getElementById("clear-title");
     this.clearSummary = document.getElementById("clear-summary");
-    this.gameoverSummary = document.getElementById("gameover-summary");
+    this.winSummary = document.getElementById("win-summary");
+    this.loseSummary = document.getElementById("lose-summary");
     this.guideList = document.getElementById("guide-list");
-    this.btnNextLevel = document.getElementById("btn-next-level");
     this.btnMute = document.getElementById("btn-mute");
+    this.btnHomeMute = document.getElementById("btn-home-mute");
 
     this.toastTimer = null;
   }
@@ -32,23 +34,31 @@ export class UIManager {
     };
 
     on("btn-play", handlers.onPlay);
-    on("btn-menu-guide", handlers.onOpenGuide);
+    on("btn-home-guide", handlers.onOpenGuide);
+    on("btn-home-mute", handlers.onToggleMute);
     on("btn-guide", handlers.onOpenGuide);
     on("btn-close-guide", handlers.onCloseGuide);
     on("btn-mute", handlers.onToggleMute);
     on("btn-pause", handlers.onTogglePause);
     on("btn-resume", handlers.onTogglePause);
     on("btn-restart-level", handlers.onRestartLevel);
-    on("btn-back-menu", handlers.onBackToMenu);
+    on("btn-pause-home", handlers.onGoHome);
     on("btn-next-level", handlers.onNextLevel);
-    on("btn-clear-menu", handlers.onBackToMenu);
+    on("btn-replay-level", handlers.onRestartLevel);
+    on("btn-clear-home", handlers.onGoHome);
+    on("btn-win-play-again", handlers.onPlay);
+    on("btn-win-guide", handlers.onOpenGuide);
+    on("btn-win-home", handlers.onGoHome);
     on("btn-retry", handlers.onRestartLevel);
-    on("btn-over-menu", handlers.onBackToMenu);
+    on("btn-lose-home", handlers.onGoHome);
   }
 
   setMuteLabel(muted) {
     if (this.btnMute) {
       this.btnMute.textContent = muted ? "Muted" : "Sound";
+    }
+    if (this.btnHomeMute) {
+      this.btnHomeMute.textContent = muted ? "Sound: Off" : "Sound: On";
     }
   }
 
@@ -68,25 +78,28 @@ export class UIManager {
   }
 
   showScreen(name) {
-    this.screenMenu.classList.toggle("hidden", name !== "menu");
+    this.screenHome.classList.toggle("hidden", name !== "home");
     this.screenPause.classList.toggle("hidden", name !== "paused");
-    this.screenClear.classList.toggle("hidden", name !== "level_clear" && name !== "victory");
-    this.screenGameOver.classList.toggle("hidden", name !== "game_over");
-    this.hud.classList.toggle("hidden", name === "menu");
+    this.screenLevelComplete.classList.toggle("hidden", name !== "level_complete");
+    this.screenWin.classList.toggle("hidden", name !== "win");
+    this.screenLose.classList.toggle("hidden", name !== "lose");
+    this.hud.classList.toggle("hidden", name === "home");
   }
 
-  showLevelClear(levelName, score, isVictory) {
-    this.clearTitle.textContent = isVictory ? "You Explored the Whole Cell!" : `${levelName} Complete!`;
-    this.clearSummary.textContent = isVictory
-      ? `Amazing work! You collected ${score} total energy sparks and met the key parts of a living cell.`
-      : `You collected ${score} energy sparks so far. Ready for the next part of the cell?`;
-    this.btnNextLevel.textContent = isVictory ? "Play Again" : "Next Level";
-    this.showScreen(isVictory ? "victory" : "level_clear");
+  showLevelComplete(levelName, score) {
+    this.clearTitle.textContent = `${levelName} Complete!`;
+    this.clearSummary.textContent = `You collected ${score} energy sparks so far. Ready for the next part of the cell?`;
+    this.showScreen("level_complete");
   }
 
-  showGameOver(score) {
-    this.gameoverSummary.textContent = `You gathered ${score} energy sparks before getting bumped too many times. Want to try again?`;
-    this.showScreen("game_over");
+  showWin(score) {
+    this.winSummary.textContent = `Amazing work! You collected ${score} total energy sparks and explored the living cell.`;
+    this.showScreen("win");
+  }
+
+  showLose(score) {
+    this.loseSummary.textContent = `You gathered ${score} energy sparks before getting bumped too many times. Want to try again?`;
+    this.showScreen("lose");
   }
 
   toggleGuide(show, entries = []) {

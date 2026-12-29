@@ -44,8 +44,8 @@
     <!-- Friendly plain-English tip toast -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <!-- Main Menu Overlay -->
-    <section id="screen-menu" class="overlay">
+    <!-- Home Screen Overlay -->
+    <section id="screen-home" class="overlay">
       <div class="card">
         <div class="badge">G0390 • No Biology Experience Needed</div>
         <h1>Biology Cell</h1>
@@ -54,7 +54,8 @@
         </p>
         <div class="controls-row">
           <button id="btn-play" class="btn primary" type="button">Start Exploring</button>
-          <button id="btn-menu-guide" class="btn secondary" type="button">Cell Guide</button>
+          <button id="btn-home-guide" class="btn secondary" type="button">Cell Guide</button>
+          <button id="btn-home-mute" class="btn secondary" type="button">Sound: On</button>
         </div>
         <p id="best-score-text" class="meta">Best Energy: 0 • Highest Level: 1</p>
       </div>
@@ -68,33 +69,48 @@
         <div class="controls-row">
           <button id="btn-resume" class="btn primary" type="button">Resume</button>
           <button id="btn-restart-level" class="btn secondary" type="button">Restart Level</button>
-          <button id="btn-back-menu" class="btn secondary" type="button">Menu</button>
+          <button id="btn-pause-home" class="btn secondary" type="button">Home</button>
         </div>
       </div>
     </section>
 
-    <!-- Level Clear Overlay -->
-    <section id="screen-clear" class="overlay hidden">
+    <!-- Level Complete Overlay -->
+    <section id="screen-level-complete" class="overlay hidden">
       <div class="card">
         <div class="badge">Great Job!</div>
         <h2 id="clear-title">Level Complete</h2>
         <p id="clear-summary" class="subtitle"></p>
         <div class="controls-row">
           <button id="btn-next-level" class="btn primary" type="button">Next Level</button>
-          <button id="btn-clear-menu" class="btn secondary" type="button">Menu</button>
+          <button id="btn-replay-level" class="btn secondary" type="button">Replay Level</button>
+          <button id="btn-clear-home" class="btn secondary" type="button">Home</button>
         </div>
       </div>
     </section>
 
-    <!-- Game Over Overlay -->
-    <section id="screen-gameover" class="overlay hidden">
+    <!-- Win Overlay -->
+    <section id="screen-win" class="overlay hidden">
+      <div class="card">
+        <div class="badge">You Win!</div>
+        <h2 id="win-title">Cell Explorer Champion!</h2>
+        <p id="win-summary" class="subtitle"></p>
+        <div class="controls-row">
+          <button id="btn-win-play-again" class="btn primary" type="button">Play Again</button>
+          <button id="btn-win-guide" class="btn secondary" type="button">Cell Guide</button>
+          <button id="btn-win-home" class="btn secondary" type="button">Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lose Overlay -->
+    <section id="screen-lose" class="overlay hidden">
       <div class="card">
         <div class="badge warn">Out of Health</div>
         <h2>Cell Needs a Break</h2>
-        <p id="gameover-summary" class="subtitle"></p>
+        <p id="lose-summary" class="subtitle"></p>
         <div class="controls-row">
           <button id="btn-retry" class="btn primary" type="button">Try Again</button>
-          <button id="btn-over-menu" class="btn secondary" type="button">Menu</button>
+          <button id="btn-lose-home" class="btn secondary" type="button">Home</button>
         </div>
       </div>
     </section>
