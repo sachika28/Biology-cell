@@ -342,3 +342,98 @@ body {
   font-size: 13px;
   line-height: 1.45;
 }
+
+/* Accessibility modes */
+body.large-text {
+  font-size: 18px;
+}
+body.large-text .hud-pill,
+body.large-text .hud-objective,
+body.large-text .icon-btn,
+body.large-text .guide-item-desc,
+body.large-text .subtitle {
+  font-size: 16px;
+}
+body.large-text .card h1 {
+  font-size: 40px;
+}
+
+body.high-contrast {
+  --bg-deep: #000000;
+  --bg-mid: #080808;
+  --panel: #000000;
+  --panel-border: #ffffff;
+  --text: #ffffff;
+  --text-muted: #f2f2f2;
+  --accent: #00ffff;
+  --accent-strong: #00cccc;
+}
+
+body.reduced-motion *,
+body.reduced-motion *::before,
+body.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+/* Touch controls for phones and tablets */
+.touch-controls {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 14px;
+  right: 14px;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.touch-dpad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.touch-dpad-mid {
+  display: flex;
+  gap: 4px;
+}
+
+.touch-btn,
+.touch-action-btn {
+  pointer-events: auto;
+  border: 1px solid var(--panel-border);
+  background: rgba(9, 28, 39, 0.85);
+  color: var(--text);
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.touch-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 16px;
+}
+
+.touch-action-btn {
+  padding: 12px 16px;
+  font-size: 14px;
+  background: rgba(78, 230, 200, 0.22);
+  border-color: var(--accent);
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+  .card {
+    padding: 20px;
+  }
+  .guide-list {
+    grid-template-columns: 1fr;
+  }
+}

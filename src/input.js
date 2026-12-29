@@ -5,6 +5,7 @@ export class InputController {
     this.pointerCanvas = { x: 0, y: 0 };
     this.pendingClick = null;
     this.pendingAction = false;
+    this.virtualKeys = new Set();
     this.onTransform = null;
 
     this._toCanvasCoords = (clientX, clientY) => {
@@ -95,10 +96,10 @@ export class InputController {
     let x = 0;
     let y = 0;
 
-    if (this.keys.has("ArrowLeft") || this.keys.has("KeyA")) x -= 1;
-    if (this.keys.has("ArrowRight") || this.keys.has("KeyD")) x += 1;
-    if (this.keys.has("ArrowUp") || this.keys.has("KeyW")) y -= 1;
-    if (this.keys.has("ArrowDown") || this.keys.has("KeyS")) y += 1;
+    if (this.keys.has("ArrowLeft") || this.keys.has("KeyA") || this.virtualKeys.has("left")) x -= 1;
+    if (this.keys.has("ArrowRight") || this.keys.has("KeyD") || this.virtualKeys.has("right")) x += 1;
+    if (this.keys.has("ArrowUp") || this.keys.has("KeyW") || this.virtualKeys.has("up")) y -= 1;
+    if (this.keys.has("ArrowDown") || this.keys.has("KeyS") || this.virtualKeys.has("down")) y += 1;
 
     const len = Math.hypot(x, y);
     if (len > 1) {

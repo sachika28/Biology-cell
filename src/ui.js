@@ -21,6 +21,9 @@ export class UIManager {
     this.btnDiffEasy = document.getElementById("btn-diff-easy");
     this.btnDiffMedium = document.getElementById("btn-diff-medium");
     this.btnDiffHard = document.getElementById("btn-diff-hard");
+    this.btnLargeText = document.getElementById("btn-opt-large-text");
+    this.btnReducedMotion = document.getElementById("btn-opt-reduced-motion");
+    this.btnHighContrast = document.getElementById("btn-opt-high-contrast");
     this.screenWalkthrough = document.getElementById("screen-walkthrough");
     this.wtBadge = document.getElementById("walkthrough-step-badge");
     this.wtTitle = document.getElementById("walkthrough-title");
@@ -55,6 +58,9 @@ export class UIManager {
     on("btn-diff-easy", () => handlers.onSetDifficulty && handlers.onSetDifficulty("easy"));
     on("btn-diff-medium", () => handlers.onSetDifficulty && handlers.onSetDifficulty("medium"));
     on("btn-diff-hard", () => handlers.onSetDifficulty && handlers.onSetDifficulty("hard"));
+    on("btn-opt-large-text", () => handlers.onToggleOption && handlers.onToggleOption("largeText"));
+    on("btn-opt-reduced-motion", () => handlers.onToggleOption && handlers.onToggleOption("reducedMotion"));
+    on("btn-opt-high-contrast", () => handlers.onToggleOption && handlers.onToggleOption("highContrast"));
     on("btn-how-to-play", handlers.onOpenWalkthrough);
     on("btn-wt-back", handlers.onWalkthroughBack);
     on("btn-wt-next", handlers.onWalkthroughNext);
@@ -164,6 +170,15 @@ export class UIManager {
       this.btnWtBack.style.opacity = index === 0 ? "0.45" : "1";
       this.btnWtNext.textContent = index === total - 1 ? "Done" : "Next";
     }
+  }
+
+  applyAccessibility(save) {
+    document.body.classList.toggle("large-text", Boolean(save.largeText));
+    document.body.classList.toggle("reduced-motion", Boolean(save.reducedMotion));
+    document.body.classList.toggle("high-contrast", Boolean(save.highContrast));
+    if (this.btnLargeText) this.btnLargeText.textContent = `Large Text: ${save.largeText ? "On" : "Off"}`;
+    if (this.btnReducedMotion) this.btnReducedMotion.textContent = `Reduced Motion: ${save.reducedMotion ? "On" : "Off"}`;
+    if (this.btnHighContrast) this.btnHighContrast.textContent = `High Contrast: ${save.highContrast ? "On" : "Off"}`;
   }
 
   toggleOptions(show, difficulty = "medium") {

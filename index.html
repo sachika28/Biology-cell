@@ -55,6 +55,19 @@
       </div>
     </header>
 
+    <!-- Touch Controls (shown on phones/tablets) -->
+    <div id="touch-controls" class="touch-controls" aria-label="Touch controls">
+      <div class="touch-dpad">
+        <button id="btn-touch-up" class="touch-btn" type="button" aria-label="Move up">▲</button>
+        <div class="touch-dpad-mid">
+          <button id="btn-touch-left" class="touch-btn" type="button" aria-label="Move left">◀</button>
+          <button id="btn-touch-down" class="touch-btn" type="button" aria-label="Move down">▼</button>
+          <button id="btn-touch-right" class="touch-btn" type="button" aria-label="Move right">▶</button>
+        </div>
+      </div>
+      <button id="btn-touch-action" class="touch-action-btn" type="button" aria-label="Pick up or place">Pick / Place</button>
+    </div>
+
     <!-- Friendly plain-English tip toast -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
@@ -150,6 +163,11 @@
           <button id="btn-diff-easy" class="btn secondary" type="button">Easy</button>
           <button id="btn-diff-medium" class="btn primary" type="button">Medium</button>
           <button id="btn-diff-hard" class="btn secondary" type="button">Hard</button>
+        </div>
+        <div class="controls-row" style="margin-bottom:14px;">
+          <button id="btn-opt-large-text" class="btn secondary" type="button">Large Text: Off</button>
+          <button id="btn-opt-reduced-motion" class="btn secondary" type="button">Reduced Motion: Off</button>
+          <button id="btn-opt-high-contrast" class="btn secondary" type="button">High Contrast: Off</button>
         </div>
         <div class="controls-row">
           <button id="btn-home-mute" class="btn secondary" type="button">Sound: On</button>

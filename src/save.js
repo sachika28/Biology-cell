@@ -8,6 +8,9 @@ const DEFAULT_SAVE = {
   walkthroughSeen: false,
   difficulty: "medium",
   starsByLevel: {},
+  largeText: false,
+  reducedMotion: false,
+  highContrast: false,
 };
 
 export function loadSave() {
@@ -23,6 +26,9 @@ export function loadSave() {
       walkthroughSeen: Boolean(parsed.walkthroughSeen),
       difficulty: ["easy", "medium", "hard"].includes(parsed.difficulty) ? parsed.difficulty : "medium",
       starsByLevel: parsed.starsByLevel && typeof parsed.starsByLevel === "object" ? { ...parsed.starsByLevel } : {},
+      largeText: Boolean(parsed.largeText),
+      reducedMotion: Boolean(parsed.reducedMotion),
+      highContrast: Boolean(parsed.highContrast),
     };
   } catch {
     return { ...DEFAULT_SAVE, discovered: [] };

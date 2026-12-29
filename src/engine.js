@@ -149,7 +149,9 @@ export class GameEngine {
     this.input.attach();
 
     this.ui.setMuteLabel(this.audio.muted);
+    this.ui.applyAccessibility(this.save);
     this.ui.updateMenuStats(this.save);
+    this._bindTouchButtons();
     this.ui.bind({
       onPlay: () => {
         this.audio.playClick();
@@ -203,6 +205,13 @@ export class GameEngine {
         writeSave(this.save);
         this.ui.setDifficultyUI(diff);
         this.ui.showToast(`Difficulty set to ${diff.toUpperCase()}.`, 2200);
+      },
+      onToggleOption: (key) => {
+        this.audio.playClick();
+        this.save[key] = !this.save[key];
+        writeSave(this.save);
+        this.ui.applyAccessibility(this.save);
+        this._updateViewTransform();
       },
       onToggleMute: () => this.toggleMute(),
       onHint: () => {
@@ -471,6 +480,36 @@ export class GameEngine {
       this.save.highestLevel = unlocked;
     }
     writeSave(this.save);
+  }
+
+  _bindTouchButtons() {
+    const bindDir = (id, dir) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const down = (e) => {
+        e.preventDefault();
+        this.input.virtualKeys.add(dir);
+      };
+      const up = () => this.input.virtualKeys.delete(dir);
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointerleave", up);
+      el.addEventListener("pointercancel", up);
+    };
+    bindDir("btn-touch-up", "up");
+    bindDir("btn-touch-down", "down");
+    bindDir("btn-touch-left", "left");
+    bindDir("btn-touch-right", "right");
+
+    const act = document.getElementById("btn-touch-action");
+    if (act) {
+      act.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        if (this.state === "playing" && !this.guideOpen && !this.levelsOpen) {
+          this._tryPickupOrPlace(null);
+        }
+      });
+    }
   }
 
   _updateHUD() {
