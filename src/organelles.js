@@ -10,15 +10,15 @@ export function createEnergySparks(count, worldRadius, avoidList = []) {
   const sparks = [];
   let attempts = 0;
 
-  while (sparks.length < count && attempts < count * 40) {
+  while (sparks.length < count && attempts < count * 50) {
     attempts += 1;
     const angle = Math.random() * Math.PI * 2;
-    const r = 60 + Math.random() * (worldRadius - 105);
+    const r = 60 + Math.random() * (worldRadius - 108);
     const x = Math.cos(angle) * r;
     const y = Math.sin(angle) * r;
 
     const tooClose = avoidList.some(
-      (item) => Math.hypot(x - item.x, y - item.y) < (item.radius || 30) + 28
+      (item) => Math.hypot(x - item.x, y - item.y) < (item.radius || 30) + 34
     );
     if (tooClose) continue;
 
@@ -37,7 +37,7 @@ export function createEnergySparks(count, worldRadius, avoidList = []) {
 
 export function updateOrganelles(organelles, dt) {
   for (const org of organelles) {
-    org.phase += dt * 1.8;
+    org.phase += dt * 1.6;
     if (org.highlight > 0) {
       org.highlight = Math.max(0, org.highlight - dt * 1.6);
     }
@@ -52,91 +52,200 @@ export function updateSparks(sparks, dt) {
   }
 }
 
+function drawLabelPill(ctx, text, yOffset) {
+  ctx.save();
+  ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const metrics = ctx.measureText(text);
+  const padX = 8;
+  const w = metrics.width + padX * 2;
+  const h = 19;
+
+  ctx.fillStyle = "rgba(5, 19, 27, 0.88)";
+  ctx.strokeStyle = "rgba(180, 240, 232, 0.35)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(-w / 2, yOffset - h / 2, w, h, 999);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = "#eefcf9";
+  ctx.fillText(text, 0, yOffset + 0.5);
+  ctx.restore();
+}
+
+export function drawRepairStation(ctx, station) {
+  if (!station) return;
+  ctx.save();
+  ctx.translate(station.x, station.y);
+
+  // Outer dashed docking ring
+  ctx.save();
+  ctx.strokeStyle = "rgba(78, 230, 200, 0.6)";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.arc(0, 0, station.radius + 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Hexagonal platform
+  ctx.fillStyle = "#163b49";
+  ctx.strokeStyle = "#5ef2d6";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    const a = (i * Math.PI) / 3 - Math.PI / 6;
+    const px = Math.cos(a) * station.radius;
+    const py = Math.sin(a) * station.radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Plus/repair emblem
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(-3.5, -11, 7, 22);
+  ctx.fillRect(-11, -3.5, 22, 7);
+
+  drawLabelPill(ctx, station.label || "Repair Station", station.radius + 20);
+  ctx.restore();
+}
+
 export function drawOrganelles(ctx, organelles) {
   for (const org of organelles) {
     ctx.save();
     ctx.translate(org.x, org.y);
-    const wobble = Math.sin(org.phase) * 2.2;
+    const wobble = Math.sin(org.phase) * 1.4;
     const glowBoost = org.highlight * 14;
+    let labelY = org.radius + 17;
 
     if (org.type === "nucleus") {
-      // Soft halo
-      const grad = ctx.createRadialGradient(0, 0, org.radius * 0.4, 0, 0, org.radius + 22 + glowBoost);
-      grad.addColorStop(0, "rgba(155, 114, 255, 0.35)");
+      // Halo
+      const grad = ctx.createRadialGradient(0, 0, org.radius * 0.4, 0, 0, org.radius + 18 + glowBoost);
+      grad.addColorStop(0, "rgba(155, 114, 255, 0.3)");
       grad.addColorStop(1, "rgba(155, 114, 255, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, org.radius + 22 + glowBoost, 0, Math.PI * 2);
+      ctx.arc(0, 0, org.radius + 18 + glowBoost, 0, Math.PI * 2);
       ctx.fill();
 
+      // Double-ring circle with pore notches
       ctx.fillStyle = "#4d358a";
       ctx.strokeStyle = "#b99aff";
       ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, org.radius + wobble * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(225, 212, 255, 0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, org.radius - 6, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Inner nucleolus
+      ctx.fillStyle = "#7c58d6";
+      ctx.beginPath();
+      ctx.arc(-6, -4, org.radius * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#d9ccff";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    } else if (org.type === "mitochondria") {
+      ctx.save();
+      ctx.rotate(org.angle || 0);
+      ctx.fillStyle = "rgba(255, 159, 67, 0.18)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, org.radius * 1.42 + glowBoost * 0.4, org.radius * 0.92 + glowBoost * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bean capsule
+      ctx.fillStyle = "#c9621d";
+      ctx.strokeStyle = "#ffb870";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, org.radius * 1.25, org.radius * 0.72 + wobble * 0.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Distinct zig-zag inner folds (cristae)
+      ctx.strokeStyle = "#ffe0b8";
+      ctx.lineWidth = 2;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      const w = org.radius * 0.88;
+      ctx.moveTo(-w, 0);
+      ctx.lineTo(-w * 0.55, -org.radius * 0.34);
+      ctx.lineTo(-w * 0.15, org.radius * 0.32);
+      ctx.lineTo(w * 0.25, -org.radius * 0.34);
+      ctx.lineTo(w * 0.65, org.radius * 0.32);
+      ctx.lineTo(w, 0);
+      ctx.stroke();
+      ctx.restore();
+      labelY = org.radius + 17;
+    } else if (org.type === "vacuole") {
+      // Smooth storage sac with inner water shimmer
+      ctx.fillStyle = "rgba(72, 219, 251, 0.2)";
+      ctx.strokeStyle = "#74e8ff";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, org.radius + wobble * 0.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Inner nucleolus
-      ctx.fillStyle = "#7c58d6";
-      ctx.beginPath();
-      ctx.arc(-6, -4, org.radius * 0.42, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (org.type === "mitochondria") {
-      ctx.rotate(org.angle || 0);
-      ctx.fillStyle = "rgba(255, 159, 67, 0.2)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, org.radius * 1.45 + glowBoost * 0.5, org.radius * 0.95 + glowBoost * 0.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#c9621d";
-      ctx.strokeStyle = "#ffb870";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, org.radius * 1.25, org.radius * 0.72 + wobble * 0.25, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Squiggly inner folds
-      ctx.strokeStyle = "#ffd6a5";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
       ctx.lineWidth = 2;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      const w = org.radius * 0.85;
-      ctx.moveTo(-w, 0);
-      ctx.quadraticCurveTo(-w * 0.5, -org.radius * 0.4, 0, 0);
-      ctx.quadraticCurveTo(w * 0.5, org.radius * 0.4, w, 0);
+      ctx.arc(0, 0, org.radius * 0.65, Math.PI * 1.15, Math.PI * 1.55);
       ctx.stroke();
-    } else if (org.type === "vacuole") {
-      ctx.fillStyle = "rgba(72, 219, 251, 0.22)";
-      ctx.strokeStyle = "#74e8ff";
-      ctx.lineWidth = 2.5;
+    } else if (org.type === "golgi") {
+      // Stacked curved ribbons
+      const offsets = [-11, 0, 11];
+      ctx.strokeStyle = "#ff85b3";
+      ctx.lineWidth = 6.5;
+      ctx.lineCap = "round";
+      for (const oy of offsets) {
+        const span = oy === 0 ? org.radius * 1.05 : org.radius * 0.82;
+        ctx.beginPath();
+        ctx.moveTo(-span, oy + 4);
+        ctx.quadraticCurveTo(0, oy - 7 + wobble * 0.3, span, oy + 4);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "#ffd6e6";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.arc(0, 0, org.radius + wobble * 0.6, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(-org.radius * 0.9, 4);
+      ctx.quadraticCurveTo(0, -6 + wobble * 0.3, org.radius * 0.9, 4);
       ctx.stroke();
-
-      // Highlight bubble
-      ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-      ctx.beginPath();
-      ctx.arc(-org.radius * 0.32, -org.radius * 0.32, org.radius * 0.2, 0, Math.PI * 2);
-      ctx.fill();
+      labelY = org.radius + 16;
     } else {
-      // Ribosome (friendly tiny builder)
-      ctx.fillStyle = "#2b6cb0";
-      ctx.strokeStyle = "#7dc1ff";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, org.radius + wobble * 0.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      // Ribosome: distinct 3-dot cluster
+      const dots = [
+        { x: -9, y: 5, r: 9 },
+        { x: 9, y: 5, r: 8 },
+        { x: 0, y: -8, r: 9.5 },
+      ];
+      for (const d of dots) {
+        ctx.fillStyle = "#2b6cb0";
+        ctx.strokeStyle = "#90cdf4";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y + wobble * 0.25, d.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      labelY = org.radius + 16;
     }
 
-    // Simple plain-English label
-    ctx.rotate(-(org.angle || 0));
-    ctx.font = "600 12px system-ui, -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(238, 252, 249, 0.88)";
-    ctx.fillText(org.label, 0, org.radius + 17);
+    drawLabelPill(ctx, org.label, labelY);
     ctx.restore();
   }
 }
@@ -146,7 +255,7 @@ export function drawSparks(ctx, sparks) {
     if (s.collected) continue;
     ctx.save();
     ctx.translate(s.x, s.y);
-    const pulse = 1 + Math.sin(s.phase) * 0.16;
+    const pulse = 1 + Math.sin(s.phase) * 0.14;
     const r = s.radius * pulse;
 
     const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, r * 2);
@@ -157,11 +266,16 @@ export function drawSparks(ctx, sparks) {
     ctx.arc(0, 0, r * 2, 0, Math.PI * 2);
     ctx.fill();
 
+    // Diamond spark shape so it differs from circular orbs
     ctx.fillStyle = "#ffd166";
-    ctx.strokeStyle = "#fff5d6";
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = "#fff8dc";
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+    ctx.moveTo(0, -r * 0.9);
+    ctx.lineTo(r * 0.75, 0);
+    ctx.lineTo(0, r * 0.9);
+    ctx.lineTo(-r * 0.75, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
     ctx.restore();

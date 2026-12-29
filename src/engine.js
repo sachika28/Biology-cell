@@ -9,6 +9,7 @@ import {
   updateOrganelles,
   updateSparks,
   drawOrganelles,
+  drawRepairStation,
   drawSparks,
 } from "./organelles.js";
 import { createHazards, updateHazards, drawHazards } from "./hazards.js";
@@ -42,6 +43,7 @@ export class GameEngine {
     this.sparks = [];
     this.hazards = [];
     this.repairParts = [];
+    this.repairStation = null;
     this.ambientMotes = this._createAmbientMotes(28);
 
     this.rafId = null;
@@ -92,11 +94,11 @@ export class GameEngine {
     }));
   }
 
-  _createRepairParts() {
-    const r = this.worldRadius * 0.68;
+  _createRepairParts(station) {
+    if (!station) return [];
     return [
-      { id: "part_1", x: -r * 0.72, y: r * 0.35, color: "#ffd166", radius: 11, placed: false },
-      { id: "part_2", x: r * 0.72, y: -r * 0.25, color: "#74e8ff", radius: 11, placed: false },
+      { id: "part_1", x: station.x - 58, y: station.y + 4, color: "#ffd166", radius: 11, placed: false },
+      { id: "part_2", x: station.x + 58, y: station.y + 4, color: "#74e8ff", radius: 11, placed: false },
     ];
   }
 
@@ -108,10 +110,13 @@ export class GameEngine {
   }
 
   _updateViewTransform() {
-    const available = Math.min(this.width, this.height) * 0.86;
-    this.viewScale = Math.max(0.25, Math.min(1.25, available / (this.worldRadius * 2)));
+    const hudReserveTop = 64;
+    const usableW = Math.max(200, this.width - 28);
+    const usableH = Math.max(200, this.height - hudReserveTop - 20);
+    const diameter = this.worldRadius * 2 + 24;
+    this.viewScale = Math.max(0.25, Math.min(1.18, Math.min(usableW / diameter, usableH / diameter)));
     this.viewCenterX = this.width / 2;
-    this.viewCenterY = this.height / 2 + 12;
+    this.viewCenterY = hudReserveTop + usableH / 2;
   }
 
   init() {
@@ -202,11 +207,13 @@ export class GameEngine {
 
     this.organelles = createOrganelles(level.organelles);
     this.hazards = createHazards(level.hazards);
-    this.repairParts = this._createRepairParts();
-    this.player.reset(0, this.worldRadius * 0.58, 3);
+    this.repairStation = level.repairStation || { x: 0, y: this.worldRadius * 0.6, radius: 28, label: "Repair Station" };
+    this.repairParts = this._createRepairParts(this.repairStation);
+    this.player.reset(this.repairStation.x, this.repairStation.y - 52, 3);
     this.sparks = createEnergySparks(level.targetSparks, this.worldRadius, [
       ...this.organelles,
       ...this.repairParts,
+      this.repairStation,
       { x: this.player.x, y: this.player.y, radius: 42 },
     ]);
 
@@ -512,6 +519,7 @@ export class GameEngine {
       ctx.stroke();
     }
 
+    drawRepairStation(ctx, this.repairStation);
     drawOrganelles(ctx, this.organelles);
     this._drawRepairParts(ctx);
     drawSparks(ctx, this.sparks);
